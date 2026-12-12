@@ -15,10 +15,14 @@
     <span class="muted">팀 수와 라운드 수를 정하면 바로 시작합니다.</span>
   </header>
   <section>
+    <label>행사 이름</label>
+    <input type="text" id="ob-title" maxlength="30" placeholder="2026 한지회 송년회" style="width:100%">
+  </section>
+  <section>
     <label>팀 수</label>
     <div class="stepper">
       <button data-step="teams" data-d="-1">−</button>
-      <input type="number" id="ob-teams" value="4" min="2" max="20">
+      <input type="number" id="ob-teams" value="4" min="2" max="30">
       <button data-step="teams" data-d="1">+</button>
     </div>
   </section>
@@ -31,7 +35,7 @@
     </div>
   </section>
   <section>
-    <label>팀 이름 <span class="muted" style="font-weight:500">(비워두면 1팀, 2팀…)</span></label>
+    <label>팀 이름 <span class="muted" style="font-weight:500">(비워두면 1팀, 2팀… · 최대 30팀)</span></label>
     <div class="team-names" id="ob-names"></div>
   </section>
   <footer><button class="primary big" id="ob-start">시작하기</button></footer>
@@ -40,15 +44,19 @@
 <!-- 메인 -->
 <div id="app" class="hidden">
   <div class="top">
-    <div class="brand">점수판</div>
-    <button class="qr-btn" id="qr-open">접속 QR</button>
+    <div class="brand" id="brand">점수판</div>
+    <button class="qr-btn" id="qr-open">QR</button>
     <nav class="tabs">
       <button data-tab="board" class="on">스코어보드</button>
       <button data-tab="g1">단어 기억</button>
-      <button data-tab="g3">영타 맞추기</button>
-      <button data-tab="g4">장문 입력</button>
+      <button data-tab="g3">영타</button>
+      <button data-tab="g4">장문</button>
+      <button data-tab="loyalty">의리 테스트</button>
+      <button data-tab="letters">편지함</button>
+      <button data-tab="lottery">추첨</button>
       <button data-tab="settings">설정</button>
     </nav>
+    <button class="mute-btn" id="mute">소리</button>
     <div class="round-box">
       <button id="round-prev">‹</button>
       <span class="num" id="round-label">1 / 3</span>
@@ -59,12 +67,27 @@
   <main>
     <!-- 스코어보드 -->
     <div class="view on" id="v-board">
-      <div class="board" id="board"></div>
+      <div class="stage-head">
+        <div><span class="eyebrow" id="stage-eyebrow">순위 비공개</span><b id="stage-title">누가 1등일까?</b></div>
+        <div class="reveal-bar">
+          <span class="rb-label">등수 공개</span>
+          <button data-reveal="3">3등</button>
+          <button data-reveal="2">2등</button>
+          <button data-reveal="1">1등</button>
+          <button data-reveal="last">꼴등</button>
+          <form id="reveal-form" class="rb-custom"><input type="number" id="reveal-n" min="1" placeholder="몇 등?"><button>공개</button></form>
+          <button class="primary" id="mode-toggle">최종 순위 공개</button>
+        </div>
+        <div class="stage-round"><span>ROUND</span><b class="num" id="stage-round">1 / 3</b></div>
+      </div>
+      <div class="tiles" id="tiles"></div>
+      <div class="stage hidden" id="stage"></div>
       <div class="board-tools spread">
         <div class="row">
           <button id="undo">되돌리기</button>
           <span class="muted" id="undo-hint"></span>
         </div>
+        <span class="muted">팀을 누르면 점수를 줄 수 있어요</span>
         <button class="ghost" id="toggle-log">기록 보기</button>
       </div>
       <div class="log hidden" id="log"></div>
@@ -111,9 +134,79 @@
       <div id="g4-body"></div>
     </div>
 
+    <!-- 의리 테스트 -->
+    <div class="view" id="v-loyalty">
+      <div class="game-bar">
+        <div class="title"><span id="loy-title">의리 테스트</span><small id="loy-sub">한지회를 얼마나 아는지 팀별로 겨뤄요</small></div>
+        <div class="row">
+          <div class="join"><div class="qr mini" data-cell="2"></div><div>폰으로 접속<br><code class="join-url">…</code></div></div>
+          <div class="timer num" id="loy-timer"></div>
+        </div>
+      </div>
+      <div id="loyalty-body"></div>
+    </div>
+
+    <!-- 편지함 -->
+    <div class="view" id="v-letters">
+      <div class="game-bar">
+        <div class="title">편지함<small id="lt-stats"></small></div>
+        <div class="row">
+          <div class="seg" id="lt-mode"><button data-lt="wall" class="on">벽 보기</button><button data-lt="list">관리</button></div>
+          <button class="primary" id="lt-show">슬라이드쇼</button>
+          <a class="btn" href="/api/letters.csv" download>CSV 내보내기</a>
+        </div>
+      </div>
+      <div id="lt-body"></div>
+    </div>
+
+    <!-- 추첨 -->
+    <div class="view" id="v-lottery">
+      <div class="game-bar">
+        <div class="title">편지 추첨<small id="lo-stats"></small></div>
+      </div>
+      <div class="lottery" id="lo-body">
+        <section class="lo-panel">
+          <h2>당첨 인원</h2>
+          <div class="stepper">
+            <button type="button" data-lo-n="-1">−</button>
+            <input type="number" id="lo-n" value="3" min="1" max="50">
+            <button type="button" data-lo-n="1">+</button>
+          </div>
+          <label class="check"><input type="checkbox" id="lo-exclude" checked> 이미 당첨된 사람 제외</label>
+          <p class="muted">익명 편지와 숨긴 편지는 추첨에서 빠져요. 같은 이름은 한 번만 들어가요.</p>
+          <h2>뽑는 방법</h2>
+          <div class="lo-methods">
+            <button data-method="random" class="on"><b>🎲 랜덤</b><span>공정하게 무작위로</span></button>
+            <button data-method="ai"><b>🤖 AI 심사</b><span>Claude가 기준에 맞게</span></button>
+            <button data-method="manual"><b>✋ 직접 선발</b><span>진행자가 골라요</span></button>
+          </div>
+          <div id="lo-ai" class="hidden">
+            <label>AI 심사 기준</label>
+            <input type="text" id="lo-criteria" maxlength="200" placeholder="가장 진심이 담기고 감동적인 편지">
+            <p class="muted" id="lo-ai-note">편지 본문과 받는 사람만 Anthropic API로 보내요. 작성자 이름은 보내지 않아요.</p>
+          </div>
+          <button class="primary big" id="lo-go">추첨하기</button>
+        </section>
+        <section class="lo-main">
+          <div id="lo-manual" class="hidden">
+            <h2>편지를 눌러서 고르세요 <span class="muted" id="lo-picked"></span></h2>
+            <div class="lo-cards" id="lo-cards"></div>
+          </div>
+          <div id="lo-history-wrap">
+            <h2>추첨 기록</h2>
+            <div id="lo-history"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
     <!-- 설정 -->
     <div class="view" id="v-settings">
       <div class="settings">
+        <section>
+          <h2>행사 이름</h2>
+          <input type="text" id="set-title" maxlength="30" style="width:100%;max-width:420px">
+        </section>
         <section>
           <h2>팀 이름</h2>
           <div class="team-names" id="set-names"></div>
@@ -128,10 +221,10 @@
           <div class="row" style="margin-top:10px"><button id="add-button">+ 버튼 추가</button></div>
         </section>
         <section>
-          <h2>영타·장문 게임 순위별 점수</h2>
+          <h2>게임 순위별 점수</h2>
           <div class="chips" id="set-ranks"></div>
           <div class="row" style="margin-top:10px"><button id="add-rank">+ 순위 추가</button></div>
-          <p class="muted">팀마다 가장 먼저 맞힌 1명만 순위에 들어갑니다. 목록에 없는 순위는 0점입니다.</p>
+          <p class="muted">영타·장문·초성·사진은 팀마다 가장 먼저 맞힌 1명 기준, 의리 테스트는 팀 점수 기준으로 순위를 매깁니다. 목록에 없는 순위는 0점입니다.</p>
         </section>
         <section>
           <h2>단어 기억 게임</h2>
@@ -140,7 +233,43 @@
             <label style="margin-left:16px">단어 개수</label><input type="number" id="set-g1-cnt" style="width:90px"> 개
           </div>
         </section>
+        <section>
+          <h2>의리 테스트 시간</h2>
+          <div class="row">
+            <label>이름 많이 쓰기</label><input type="number" id="set-list-sec" style="width:90px"> 초
+            <label style="margin-left:16px">OX 한 문제</label><input type="number" id="set-ox-sec" style="width:90px"> 초
+          </div>
+        </section>
         <div class="row" style="margin-bottom:34px"><button class="primary" id="save-settings">설정 저장</button></div>
+        <section>
+          <h2>한지회 명단 · 의리 테스트 문제</h2>
+          <p class="muted" id="roster-info"></p>
+          <div class="roster-grid">
+            <div><label>한지회 회원 명단 <span class="muted">한 줄에 한 명 · 아는 만큼 쓰기·초성 퀴즈 정답</span></label>
+              <textarea id="set-members" rows="8" placeholder="김민수&#10;이서연&#10;…"></textarea></div>
+            <div><label>오늘 참석자 명단 <span class="muted">미리 아는 사람 · 입장 체크인과 합쳐서 정답</span></label>
+              <textarea id="set-attendees" rows="8" placeholder="김민수&#10;박지훈&#10;…"></textarea></div>
+            <div><label>이구동성 질문 <span class="muted">한 줄에 하나</span></label>
+              <textarea id="set-echo" rows="6" placeholder="한지회 하면 떠오르는 음식은?&#10;올해 가장 기억에 남는 행사는?"></textarea></div>
+            <div><label>OX 문제 <span class="muted">한 줄에 <code>문제 | O</code></span></label>
+              <textarea id="set-ox" rows="6" placeholder="한지회는 2010년에 만들어졌다 | O&#10;회장은 3명이다 | X"></textarea></div>
+          </div>
+          <div class="row" style="margin-top:10px"><button class="primary" id="save-rosters">명단·문제 저장</button></div>
+        </section>
+        <section>
+          <h2>사진 속 누구게</h2>
+          <form class="row" id="photo-form">
+            <input type="file" id="photo-file" accept="image/*">
+            <input type="text" id="photo-answer" maxlength="60" placeholder="정답 이름 (여러 명이면 김민수/이서연)" style="width:280px">
+            <button class="primary">사진 올리기</button>
+          </form>
+          <div class="photo-list" id="photo-list"></div>
+        </section>
+        <section>
+          <h2>입구용 QR 인쇄</h2>
+          <p class="muted">입장·편지 QR을 A4 한 장으로 뽑아 입구에 두세요. 주소가 고정이면 미리 뽑아 둬도 됩니다.</p>
+          <a class="btn" href="/print" target="_blank">인쇄 페이지 열기</a>
+        </section>
         <section>
           <h2>사용 기록</h2>
           <p class="muted" id="used-info"></p>
@@ -148,11 +277,13 @@
             <button data-reset-used="words">단어 다시 쓰기</button>
             <button data-reset-used="phrases">영타 문장 다시 쓰기</button>
             <button data-reset-used="passages">장문 다시 쓰기</button>
+            <button data-reset-used="members">초성 문제 다시 쓰기</button>
+            <button data-reset-used="photos">사진 다시 쓰기</button>
           </div>
         </section>
         <section>
           <h2>처음부터</h2>
-          <p class="muted">점수·기록·팀 설정을 모두 지우고 온보딩으로 돌아갑니다.</p>
+          <p class="muted">점수·기록·팀 설정을 모두 지우고 온보딩으로 돌아갑니다. 명단·문제·편지는 남아요.</p>
           <button id="full-reset">전체 초기화</button>
         </section>
       </div>
@@ -162,14 +293,49 @@
 
 <div class="qr-overlay hidden" id="qr-overlay">
   <div class="qr-sheet">
-    <div class="qr" data-cell="12"></div>
-    <b>폰 카메라로 찍어서 접속</b>
+    <div class="seg qr-tabs"><button data-qr-tab="hello" class="on">입장 · 편지</button><button data-qr-tab="play">게임 참가</button></div>
+    <div class="qr" id="qr-big" data-cell="12" data-target="hello"></div>
+    <b id="qr-title">입장하면서 편지 남기기</b>
     <code id="qr-url">…</code>
-    <span class="muted">같은 와이파이에 연결해야 합니다 · 아무 곳이나 누르면 닫힘</span>
+    <span class="muted" id="qr-note">아무 곳이나 누르면 닫힘</span>
   </div>
 </div>
+<aside class="pad hidden" id="pad">
+  <div class="pad-head">
+    <button class="pad-nav" data-nav="-1" title="이전 팀 (←)">‹</button>
+    <div class="pad-team"><span class="muted" id="pad-place"></span><b id="pad-name"></b></div>
+    <button class="pad-nav" data-nav="1" title="다음 팀 (→)">›</button>
+  </div>
+  <div class="pad-score num" id="pad-score">0</div>
+  <div class="pad-btns" id="pad-plus"></div>
+  <div class="pad-btns minus" id="pad-minus"></div>
+  <form class="pad-custom" id="pad-form">
+    <input type="number" id="pad-custom" placeholder="직접 입력 (예: 25, -5)">
+    <button class="primary">반영</button>
+  </form>
+  <div class="pad-foot"><span class="muted">← → 팀 이동 · Esc 닫기</span><button id="pad-close">닫기</button></div>
+</aside>
+<div class="reveal hidden" id="reveal">
+  <div class="rv-in">
+    <div class="rv-q" id="rv-q"></div>
+    <div class="rv-slot"><span class="rv-name" id="rv-name"></span></div>
+    <div class="rv-sub" id="rv-sub"></div>
+    <div class="rv-actions" id="rv-actions"></div>
+  </div>
+  <button class="rv-skip hidden" id="rv-skip" title="스페이스">건너뛰기 ▶▶</button>
+</div>
+<div class="slideshow hidden" id="slideshow">
+  <div class="ss-card" id="ss-card"></div>
+  <div class="ss-bar"><span class="num" id="ss-pos"></span><span class="muted">← → 넘기기 · 스페이스 멈춤 · Esc 닫기</span></div>
+</div>
+<canvas id="sky"></canvas>
 <div class="toast hidden" id="toast"></div>
+<div class="countdown hidden" id="countdown"></div>
 <script src="/vendor/qrcode.js"></script>
+<script src="/fx.js"></script>
 <script src="/host.js"></script>
+<script src="/loyalty.js"></script>
+<script src="/letters.js"></script>
+<script src="/lottery.js"></script>
 </body>
 </html>

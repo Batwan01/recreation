@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+party.db
+party.db-*
+photos/
+state.json.tmp
+.env
+state.json

@@ -886,6 +886,12 @@ $("#photo-list").addEventListener("click", (e) => {
 });
 $$("[data-reset-used]").forEach((b) => b.addEventListener("click", () =>
   post("/api/used/reset", { kind: b.dataset.resetUsed }).then(() => toast("사용 기록을 비웠습니다"))));
+$("#wipe-db").addEventListener("click", async () => {
+  if (prompt("편지·체크인·추첨 기록을 모두 지웁니다. 계속하려면 '지우기'를 입력하세요.") !== "지우기") return;
+  await post("/api/wipe", { confirm: "지우기" });
+  if (typeof loadLetters === "function") loadLetters(true);
+  toast("편지·체크인을 모두 지웠어요");
+});
 $("#full-reset").addEventListener("click", () => {
   if (confirm("정말 전부 지울까요? 점수도 사라집니다.")) post("/api/reset");
 });

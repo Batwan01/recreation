@@ -7,13 +7,20 @@
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; background: #ddd; }
-  .sheet { width: 210mm; height: 297mm; margin: 10mm auto; background: #0a0f2c; color: #f7f1e3; display: flex; flex-direction: column;
+  .sheet { width: 210mm; height: 297mm; margin: 10mm auto; background: radial-gradient(120% 80% at 50% 0%, #1d5a40, #06140f 70%); color: #f7f1e3; display: flex; flex-direction: column;
     align-items: center; justify-content: center; text-align: center; padding: 18mm; gap: 8mm; position: relative; overflow: hidden;
     -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .sheet::before { content: ""; position: absolute; inset: 8mm; border: 1.2mm solid #f5c64f; border-radius: 6mm; pointer-events: none; }
+  .sheet::before { content: ""; position: absolute; inset: 8mm; border: 1.2mm solid transparent; border-image: repeating-linear-gradient(-45deg, #e63946 0 5mm, #fff 5mm 10mm, #1f7a4d 10mm 15mm, #fff 15mm 20mm) 4; border-radius: 6mm; pointer-events: none; }
   .eyebrow { color: #f5c64f; letter-spacing: .4em; font-weight: 800; font-size: 5mm; }
   h1 { margin: 0; font-size: 15mm; line-height: 1.15; font-weight: 900; }
   h2 { margin: 0; font-size: 8mm; font-weight: 700; color: #f5c64f; }
+  .lights { position: absolute; top: 14mm; left: 14mm; right: 14mm; height: 8mm; background:
+    radial-gradient(circle at 4mm 4mm, #ff4d5a 0 2mm, transparent 2.3mm) 0 0 / 32mm 8mm repeat-x,
+    radial-gradient(circle at 12mm 4mm, #ffd34d 0 2mm, transparent 2.3mm) 0 0 / 32mm 8mm repeat-x,
+    radial-gradient(circle at 20mm 4mm, #3fe08a 0 2mm, transparent 2.3mm) 0 0 / 32mm 8mm repeat-x,
+    radial-gradient(circle at 28mm 4mm, #6cc8ff 0 2mm, transparent 2.3mm) 0 0 / 32mm 8mm repeat-x; }
+  .snow { position: absolute; inset: 0; pointer-events: none; color: rgba(255,255,255,.18); font-size: 9mm; }
+  .snow span { position: absolute; }
   .qr { background: #fff; padding: 6mm; border-radius: 5mm; width: 120mm; height: 120mm; }
   .qr svg { width: 100%; height: 100%; display: block; }
   .steps { font-size: 6mm; line-height: 1.7; color: #d9d4c7; }
@@ -28,9 +35,12 @@
 <div class="bar"><button onclick="print()">인쇄</button></div>
 <div class="warn" id="warn" hidden>지금 주소는 같은 와이파이에서만 열리는 내부 주소예요. 배포한 공개 주소(PUBLIC_URL)로 서버를 켠 뒤 인쇄하세요.</div>
 <div class="sheet">
-  <span class="eyebrow">WELCOME</span>
+  <div class="lights"></div>
+  <div class="snow"><span style="left:18%;top:22%">❄</span><span style="left:80%;top:30%">❅</span><span style="left:12%;top:70%">❆</span><span style="left:86%;top:76%">❄</span><span style="left:50%;top:90%">❅</span></div>
+  <span class="eyebrow">MERRY CHRISTMAS &amp; WELCOME</span>
+  <h1>🎄</h1>
   <h1 id="title">2026 한지회 송년회</h1>
-  <h2>입장하면서 편지 한 통 남겨 주세요 💌</h2>
+  <h2>입장하면서 편지 한 통 남겨 주세요 🎁</h2>
   <div class="qr" id="qr"></div>
   <div class="steps">① 폰 카메라로 QR 찍기 &nbsp; ② 이름 쓰고 입장 &nbsp; ③ 한지회에 편지 쓰기<br>이름을 적은 편지는 오늘 경품 추첨에 들어가요 🎁</div>
   <code id="url"></code>

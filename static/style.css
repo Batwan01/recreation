@@ -1,20 +1,20 @@
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
 
-/* 송년회 테마: 밤하늘 남색 + 샴페인 골드 */
+/* 크리스마스·연말 테마: 밤 숲 초록 + 크리스마스 레드 + 골드 + 눈 */
 :root {
-  --paper: #0a0f2c;
-  --paper-2: #18215a;
-  --card: #121a45;
-  --card-2: #1a2459;
+  --paper: #06140f;
+  --paper-2: #12352a;
+  --card: #0e2a21;
+  --card-2: #143a2d;
   --ink: #f7f1e3;
-  --ink-2: #9ba5cf;
-  --line: #2c3772;
-  --line-2: #45539e;
+  --ink-2: #a9c4b8;
+  --line: #1f4d3c;
+  --line-2: #2f7259;
   --gold: #f5c64f;
   --gold-2: #ffe9a8;
   --silver: #d7deee;
   --bronze: #e8a06a;
-  --accent: #ff5a5f;
+  --accent: #e63946;
   --ok: #45d38c;
   --r: 14px;
   --font: "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
@@ -25,8 +25,8 @@ html, body { margin: 0; min-height: 100%; }
 body {
   background:
     radial-gradient(1200px 600px at 50% -200px, rgba(245, 198, 79, .16), transparent 70%),
-    radial-gradient(900px 700px at 100% 100%, rgba(122, 76, 255, .16), transparent 70%),
-    radial-gradient(800px 600px at 0% 80%, rgba(255, 90, 95, .10), transparent 70%),
+    radial-gradient(900px 700px at 100% 100%, rgba(46, 160, 100, .16), transparent 70%),
+    radial-gradient(800px 600px at 0% 80%, rgba(230, 57, 70, .10), transparent 70%),
     var(--paper);
   background-attachment: fixed;
   color: var(--ink);
@@ -63,7 +63,7 @@ button.ghost:hover { color: var(--gold); }
 button.big { font-size: 20px; padding: 14px 26px; border-radius: 12px; }
 
 input[type=text], input[type=number], select, textarea {
-  background: #0d1438;
+  background: #0a2019;
   border: 1.5px solid var(--line-2);
   padding: 9px 11px;
   border-radius: 10px;
@@ -78,7 +78,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--gold); box-shado
   gap: 8px;
   height: 60px;
   padding: 0 14px;
-  background: rgba(8, 12, 36, .7);
+  background: rgba(5, 18, 13, .8);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
   position: relative; z-index: 2;
@@ -101,7 +101,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--gold); box-shado
 .round-box button { padding: 2px 10px; border-radius: 8px; }
 .round-box .num { font-size: 20px; min-width: 64px; text-align: center; }
 .qr-btn { background: var(--accent); border-color: var(--accent); color: #fff; border-radius: 999px; font-size: 14px; }
-.qr-btn:hover { background: #ff7a7e; border-color: #ff7a7e; }
+.qr-btn:hover { background: #f25c66; border-color: #f25c66; }
 .mute-btn { background: transparent; font-size: 14px; border-radius: 999px; }
 
 main { padding: 22px 28px; position: relative; z-index: 1; }
@@ -126,7 +126,7 @@ h2 {
   margin: 7vh auto;
   border: 1px solid var(--line-2);
   border-radius: 20px;
-  background: rgba(18, 26, 69, .92);
+  background: rgba(14, 42, 33, .92);
   box-shadow: 0 30px 80px rgba(0, 0, 0, .45), 0 0 0 1px rgba(245, 198, 79, .15);
   overflow: hidden;
 }
@@ -170,7 +170,7 @@ h2 {
 .tcard {
   position: absolute;
   border-radius: var(--r);
-  background: linear-gradient(180deg, rgba(36, 47, 110, .92), rgba(20, 28, 72, .92));
+  background: linear-gradient(180deg, rgba(26, 72, 54, .92), rgba(16, 46, 36, .92));
   border: 1px solid var(--line-2);
   overflow: hidden;
   cursor: pointer;
@@ -231,7 +231,7 @@ h2 {
   border: 1.5px solid color-mix(in srgb, var(--c) 70%, transparent);
   background:
     radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--c) 28%, transparent), transparent 70%),
-    linear-gradient(180deg, #212c6c, #121a45);
+    linear-gradient(180deg, #17402f, #0e2a21);
   box-shadow: 0 20px 50px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .12);
 }
 .tcard.pod.p1 { --c: var(--gold); }
@@ -304,8 +304,8 @@ body.pad-open main { padding-right: 400px; }
 .pad-btns { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 8px; }
 .pad-btns button { padding: 14px 0; font-size: 20px; font-weight: 900; background: rgba(69, 211, 140, .12); border-color: rgba(69, 211, 140, .5); color: #b8f5d4; }
 .pad-btns button:hover { background: rgba(69, 211, 140, .3); border-color: var(--ok); }
-.pad-btns.minus button { padding: 9px 0; font-size: 15px; background: rgba(255, 90, 95, .08); border-color: rgba(255, 90, 95, .4); color: #ffb3b5; }
-.pad-btns.minus button:hover { background: rgba(255, 90, 95, .22); border-color: var(--accent); }
+.pad-btns.minus button { padding: 9px 0; font-size: 15px; background: rgba(230, 57, 70, .08); border-color: rgba(230, 57, 70, .4); color: #ffb3b5; }
+.pad-btns.minus button:hover { background: rgba(230, 57, 70, .22); border-color: var(--accent); }
 .pad-custom { display: flex; gap: 8px; }
 .pad-custom input { flex: 1; min-width: 0; }
 .pad-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
@@ -315,7 +315,7 @@ body.pad-open main { padding-right: 400px; }
   display: flex; justify-content: space-between; align-items: center; gap: 14px;
   border: 1px solid var(--line-2);
   border-radius: var(--r);
-  background: rgba(18, 26, 69, .85);
+  background: rgba(14, 42, 33, .85);
   padding: 12px 18px;
   margin-bottom: 20px;
 }
@@ -338,7 +338,7 @@ body.pad-open main { padding-right: 400px; }
   min-height: 420px;
   border: 1px solid var(--line-2);
   border-radius: var(--r);
-  background: radial-gradient(120% 90% at 50% 0%, #1d2766, #0d1438);
+  background: radial-gradient(120% 90% at 50% 0%, #123326, #0a2019);
   --accent: var(--gold);
   overflow: hidden;
 }
@@ -363,7 +363,7 @@ body.pad-open main { padding-right: 400px; }
 .prompt {
   border: 1px solid var(--line-2);
   border-radius: var(--r);
-  background: rgba(18, 26, 69, .85);
+  background: rgba(14, 42, 33, .85);
   padding: 40px 30px;
   text-align: center;
   margin-bottom: 20px;
@@ -427,7 +427,7 @@ table.rank tr:first-child td.r { color: var(--gold); }
 .settings { max-width: 760px; }
 .settings section { margin-bottom: 30px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { display: flex; align-items: stretch; border: 1.5px solid var(--line-2); border-radius: 10px; background: #0d1438; overflow: hidden; }
+.chip { display: flex; align-items: stretch; border: 1.5px solid var(--line-2); border-radius: 10px; background: #0a2019; overflow: hidden; }
 .chip input { width: 76px; border: 0; text-align: right; font-weight: 800; border-radius: 0; }
 .chip input:focus { box-shadow: none; }
 .chip span { padding: 9px 8px 9px 0; font-weight: 600; color: var(--ink-2); }
@@ -470,7 +470,7 @@ table.rank tr:first-child td.r { color: var(--gold); }
   background: rgba(6, 9, 28, .75);
 }
 .countdown .n { font-size: 40vh; font-weight: 900; line-height: 1; color: var(--gold); text-shadow: 0 0 80px rgba(245, 198, 79, .6); animation: cd-pop .9s ease-out; }
-.countdown .n.go { font-size: 22vh; color: var(--accent); text-shadow: 0 0 80px rgba(255, 90, 95, .6); }
+.countdown .n.go { font-size: 22vh; color: var(--accent); text-shadow: 0 0 80px rgba(230, 57, 70, .6); }
 @keyframes cd-pop { 0% { transform: scale(1.6); opacity: 0; } 25% { transform: scale(1); opacity: 1; } 100% { transform: scale(.9); opacity: .85; } }
 
 .fx-banner {
@@ -480,7 +480,7 @@ table.rank tr:first-child td.r { color: var(--gold); }
 }
 .fx-banner.out { opacity: 0; transform: translateY(-20px); transition: all .4s; }
 .fx-banner-in {
-  background: linear-gradient(180deg, #24306f, #121a45);
+  background: linear-gradient(180deg, #1a4434, #0e2a21);
   color: var(--ink);
   border: 2px solid var(--gold);
   border-radius: 24px;
@@ -575,7 +575,7 @@ body.play { font-size: 17px; }
   display: flex; align-items: center; gap: 14px;
   padding: 0 18px;
   border-radius: var(--r);
-  background: linear-gradient(180deg, rgba(36, 47, 110, .92), rgba(20, 28, 72, .92));
+  background: linear-gradient(180deg, rgba(26, 72, 54, .92), rgba(16, 46, 36, .92));
   border: 1px solid var(--line-2);
   box-shadow: inset 4px 0 0 var(--tc);
   cursor: pointer;
@@ -624,7 +624,7 @@ body.play { font-size: 17px; }
 .reveal {
   position: fixed; inset: 0; z-index: 55;
   display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(60% 55% at 50% 45%, rgba(40, 52, 130, .55), rgba(4, 6, 20, .96) 75%);
+  background: radial-gradient(60% 55% at 50% 45%, rgba(30, 90, 60, .5), rgba(3, 10, 7, .96) 75%);
   backdrop-filter: blur(6px);
   animation: rv-in .35s ease-out;
 }
@@ -717,7 +717,7 @@ label.check input { width: 20px; height: 20px; accent-color: var(--gold); }
 .prompt.echo-q, .prompt.ox-q { font-size: clamp(32px, 4vw, 60px); font-weight: 900; line-height: 1.3; }
 .photo-stage { position: relative; display: flex; justify-content: center; margin-bottom: 20px; }
 .photo-stage img { max-width: 100%; max-height: 56vh; border-radius: 18px; border: 3px solid var(--gold); box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
-.photo-ans { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(10, 15, 44, .88); padding: 6px 18px; border-radius: 12px; }
+.photo-ans { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(6, 20, 15, .88); padding: 6px 18px; border-radius: 12px; }
 .photo-ans .answer { margin: 0 !important; color: var(--gold-2) !important; font-size: 30px !important; font-weight: 900 !important; }
 table.rank.big td { font-size: 20px; padding: 12px 14px; }
 table.rank.big td b::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--tc); margin-right: 8px; }
@@ -777,7 +777,7 @@ table.rank td.pts { color: var(--ok); font-weight: 900; text-align: right; }
 .letters.flow { animation: wall-flow var(--dur, 60s) linear infinite; }
 .wall:hover .letters.flow { animation-play-state: paused; }
 @keyframes wall-flow { to { transform: translateY(-50%); } }
-.slideshow { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(70% 60% at 50% 45%, #1a2459, #05081c); cursor: pointer; }
+.slideshow { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(70% 60% at 50% 45%, #143a2d, #030c08); cursor: pointer; }
 .ss-card {
   width: min(1100px, 86vw); max-height: 78vh; overflow: hidden; padding: 6vh 5vw; border-radius: 10px 36px 10px 36px;
   background: linear-gradient(180deg, hsl(var(--lh) 60% 96%), hsl(var(--lh) 55% 89%)); color: #2a2338;
@@ -810,7 +810,7 @@ table.rank td.pts { color: var(--ok); font-weight: 900; text-align: right; }
 .lo-card:hover { background: linear-gradient(180deg, hsl(var(--lh) 60% 96%), hsl(var(--lh) 55% 90%)); border-color: var(--gold); }
 .lo-card .to { font-weight: 900; font-size: 13px; color: hsl(var(--lh) 45% 38%); }
 .lo-card p { margin: 0; font-size: 14px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.lo-card.on { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 90, 95, .35); }
+.lo-card.on { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(230, 57, 70, .35); }
 .lo-card.on::after { content: "✓ 선택"; color: var(--accent); font-weight: 900; }
 .lo-draw { background: var(--card); border: 1px solid var(--line-2); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
 .lo-draw .dh { display: flex; gap: 10px; align-items: center; }
@@ -861,3 +861,130 @@ table.rank td.pts { color: var(--ok); font-weight: 900; text-align: right; }
 .ox-btns button.on { background: var(--ink); border-color: var(--gold); box-shadow: 0 0 0 4px var(--gold); }
 table.rank tr.me td { background: rgba(245, 198, 79, .12); }
 @media (max-width: 1100px) { .loy-grid { grid-template-columns: 1fr 1fr; } .lottery { grid-template-columns: 1fr; } .roster-grid { grid-template-columns: 1fr; } }
+
+/* ================================================================
+   크리스마스 · 연말 축제 레이어
+   ================================================================ */
+:root { --red: #e63946; --red-2: #ff6b74; --pine: #1f7a4d; --snow: #f4fbff; }
+body {
+  background:
+    radial-gradient(1100px 560px at 50% -220px, rgba(245, 198, 79, .18), transparent 70%),
+    radial-gradient(900px 700px at 105% 100%, rgba(31, 122, 77, .30), transparent 70%),
+    radial-gradient(800px 640px at -5% 85%, rgba(230, 57, 70, .18), transparent 70%),
+    linear-gradient(180deg, #081a14, #06140f 60%, #071810);
+  background-attachment: fixed;
+}
+/* 바닥에 쌓인 눈 */
+body::after {
+  content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 18px; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(24px 11px at 20px 18px, var(--snow) 98%, transparent) 0 0 / 70px 18px repeat-x,
+    radial-gradient(34px 14px at 50px 21px, #e3f1f7 98%, transparent) 0 0 / 110px 18px repeat-x;
+  opacity: .75; filter: drop-shadow(0 -2px 6px rgba(255, 255, 255, .25));
+}
+/* 반짝이는 전구 줄 (상단 바 · 폰 머리) */
+.top::after, .phead::after, .hello-head::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 14px; pointer-events: none;
+  background:
+    radial-gradient(circle at 12px 8px, #ff4d5a 0 4px, transparent 5px) 0 0 / 96px 14px repeat-x,
+    radial-gradient(circle at 36px 8px, #ffd34d 0 4px, transparent 5px) 0 0 / 96px 14px repeat-x,
+    radial-gradient(circle at 60px 8px, #3fe08a 0 4px, transparent 5px) 0 0 / 96px 14px repeat-x,
+    radial-gradient(circle at 84px 8px, #6cc8ff 0 4px, transparent 5px) 0 0 / 96px 14px repeat-x,
+    linear-gradient(transparent 5px, rgba(20, 60, 40, .9) 5px 6px, transparent 6px);
+  filter: drop-shadow(0 0 4px rgba(255, 220, 120, .7));
+  animation: twinkle 1.6s steps(2) infinite;
+}
+@keyframes twinkle { 50% { filter: drop-shadow(0 0 7px rgba(255, 220, 120, .95)) brightness(1.35); } }
+.phead, .hello-head { position: relative; }
+.top { background: linear-gradient(180deg, rgba(10, 34, 25, .92), rgba(6, 20, 15, .85)); border-bottom-color: #1d4a38; }
+.brand::before { content: "🎄 "; }
+.tabs button.on { background: linear-gradient(180deg, #fff, #f1ead6); color: #0b2a1f; box-shadow: 0 0 0 2px var(--red) inset; }
+.qr-btn { background: var(--pine); border-color: #2fa56c; }
+.qr-btn:hover { background: #26935c; border-color: #3fe08a; }
+
+/* 버튼: 크리스마스 레드 + 금테 */
+button.primary, a.btn.primary {
+  background: linear-gradient(180deg, var(--red-2), var(--red) 55%, #c22634); color: #fff; border-color: #ffb3b8;
+  box-shadow: 0 4px 16px rgba(230, 57, 70, .35), inset 0 1px 0 rgba(255, 255, 255, .35);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .2);
+}
+button.primary:hover, a.btn.primary:hover { filter: brightness(1.08); border-color: var(--gold); }
+.pick-team button.on { background: linear-gradient(180deg, var(--red-2), var(--red)); color: #fff; border-color: #ffb3b8; }
+
+/* 카드 테두리에 금빛 + 작은 장식 */
+.game-bar, .stage-head, .lo-panel, .loy-card, .onboard {
+  border-color: #2f7259; box-shadow: 0 0 0 1px rgba(245, 198, 79, .12), 0 18px 50px rgba(0, 0, 0, .35);
+}
+.game-bar { position: relative; }
+.game-bar::before { content: "❄"; position: absolute; right: 10px; top: 4px; font-size: 14px; color: rgba(255, 255, 255, .25); }
+.loy-card { position: relative; overflow: hidden; }
+.loy-card::after { /* 리본 */
+  content: ""; position: absolute; top: 0; right: 28px; width: 14px; height: 100%;
+  background: linear-gradient(90deg, rgba(230, 57, 70, .0), rgba(230, 57, 70, .22), rgba(230, 57, 70, .0)); pointer-events: none;
+}
+
+/* 진행 막대: 지팡이 사탕 줄무늬 */
+.lane .bar, .lbar .tr i, .mini-race .tr i {
+  background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, .38) 0 8px, transparent 8px 16px),
+    linear-gradient(90deg, color-mix(in srgb, var(--tc) 70%, #fff), var(--tc));
+  background-size: 22.6px 22.6px, 100% 100%;
+  animation: cane 1s linear infinite;
+}
+@keyframes cane { to { background-position: 22.6px 0, 0 0; } }
+.lane.first .bar { background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, .6) 0 8px, transparent 8px 16px), linear-gradient(90deg, #ff6b74, var(--red)); }
+
+/* 시상대 1등: 트리 꼭대기 별 */
+.tcard.pod.p1::before { content: "🌟"; }
+.reveal.landed.first .rv-name::before { content: "🌟"; }
+.tcard.pod.p1 { background: linear-gradient(180deg, rgba(245, 198, 79, .2), rgba(14, 42, 33, .95) 55%); }
+.tcard.pod.p2 { background: linear-gradient(180deg, rgba(215, 222, 238, .14), rgba(14, 42, 33, .95) 55%); }
+.tcard.pod.p3 { background: linear-gradient(180deg, rgba(232, 160, 106, .14), rgba(14, 42, 33, .95) 55%); }
+/* 숨김 타일: 선물 상자 */
+.tile .tq { font-size: 0; }
+.tile .tq::before { content: "🎁"; font-size: 28px; }
+
+/* 두구두구 화면 */
+.reveal { background: radial-gradient(60% 55% at 50% 45%, rgba(31, 122, 77, .45), rgba(3, 10, 7, .96) 75%); }
+.reveal::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 18px; pointer-events: none;
+  background:
+    radial-gradient(circle at 14px 8px, #ff4d5a 0 5px, transparent 6px) 0 0 / 112px 18px repeat-x,
+    radial-gradient(circle at 42px 8px, #ffd34d 0 5px, transparent 6px) 0 0 / 112px 18px repeat-x,
+    radial-gradient(circle at 70px 8px, #3fe08a 0 5px, transparent 6px) 0 0 / 112px 18px repeat-x,
+    radial-gradient(circle at 98px 8px, #6cc8ff 0 5px, transparent 6px) 0 0 / 112px 18px repeat-x;
+  filter: drop-shadow(0 0 6px rgba(255, 220, 120, .8));
+  animation: twinkle 1.2s steps(2) infinite;
+}
+.fx-banner-in { border-color: var(--gold); background: linear-gradient(180deg, #1d5a40, #0e2a21); }
+.fx-banner.lead .fx-banner-in { background: linear-gradient(180deg, #c22634, #8f1622); border-color: var(--gold-2); }
+
+/* 편지: 크리스마스 카드 */
+.letter, .ss-card, .lo-card { background: linear-gradient(180deg, #fffdf6, #f7efdc); }
+.letter { border-radius: 10px; border-top: 6px solid hsl(var(--lh) 62% 42%); }
+.letter::before {
+  content: "🎀"; background: none; width: auto; height: auto; top: -18px; transform: translateX(-50%); font-size: 26px;
+}
+.letter::after { content: "❄"; position: absolute; right: 12px; bottom: 10px; font-size: 22px; color: hsl(var(--lh) 50% 50% / .18); }
+.letter .to, .ss-card .to, .lo-card .to { color: #b3202e; }
+.letter:nth-child(3n+2) { transform: rotate(.6deg); }
+.letter:nth-child(3n) { transform: rotate(-.5deg); }
+.ss-card { border: 10px solid transparent; border-image: repeating-linear-gradient(-45deg, #e63946 0 14px, #fff 14px 28px, #1f7a4d 28px 42px, #fff 42px 56px) 12; border-radius: 0; }
+.ss-card .from { color: #1f5a3c; }
+.slideshow { background: radial-gradient(70% 60% at 50% 45%, #154a33, #030c08); }
+.lo-card.on { border-color: var(--red); }
+.rv-letter { background: rgba(255, 253, 246, .95); color: #2a2338; border: 0; border-top: 6px solid var(--red); }
+.rv-letter span { color: #b3202e; }
+
+/* 폰 */
+.hello-head b::before { content: "🎄 "; }
+.paper { background: linear-gradient(180deg, #fffdf6, #f5ebd3); border-top: 6px solid var(--red); border-radius: 10px; position: relative; }
+.paper::after { content: "🎀"; position: absolute; top: -20px; right: 16px; font-size: 28px; }
+.sent .env::before { content: "🎁"; }
+.sent .env { font-size: 0; }
+.sent .env::before { font-size: 64px; }
+.ox-btns button.on { background: #fff; }
+.result.ok { background: rgba(31, 122, 77, .2); }
+.pwrap { position: relative; z-index: 1; }
+
+main { padding-bottom: 34px; }
+.tile { background: linear-gradient(180deg, rgba(31, 90, 64, .9), rgba(14, 42, 33, .95)); }

@@ -166,3 +166,10 @@ def photo_delete(photo_id):
     r = photo(photo_id)
     _q("DELETE FROM photos WHERE id=?", (photo_id,), commit=True)
     return r
+
+
+def wipe():
+    """체크인 · 편지 · 추첨 기록을 모두 지운다 (사진 퀴즈는 남김)."""
+    with _lock:
+        _conn.executescript("DELETE FROM checkins; DELETE FROM letters; DELETE FROM draws;")
+        _conn.commit()

@@ -110,7 +110,7 @@ const FX = (() => {
     const W = (cv.width = innerWidth), H = (cv.height = innerHeight);
     document.body.appendChild(cv);
     const g = cv.getContext("2d");
-    const colors = ["#f5c64f", "#ffe9a8", "#ff5a5f", "#45d38c", "#8fa2ff", "#ffffff"];
+    const colors = ["#f5c64f", "#ffe9a8", "#e63946", "#ff6b74", "#2fbf71", "#1f7a4d", "#ffffff", "#ffffff"];
     const ps = Array.from({ length: n }, () => ({
       x: W / 2 + (Math.random() - 0.5) * W * 0.3, y: H * 0.45,
       vx: (Math.random() - 0.5) * 22, vy: -Math.random() * 20 - 6,
@@ -134,21 +134,33 @@ const FX = (() => {
     let W, H, ps = [];
     function size() {
       W = cv.width = innerWidth; H = cv.height = innerHeight;
-      ps = Array.from({ length: Math.round((W * H) / 26000) }, () => spawn(Math.random() * H));
+      ps = Array.from({ length: Math.round((W * H) / 14000) }, () => spawn(Math.random() * H));
     }
-    function spawn(y) {
-      return { x: Math.random() * W, y, r: Math.random() * 1.8 + 0.4, vy: Math.random() * 0.35 + 0.12,
-        ph: Math.random() * 6.28, gold: Math.random() < 0.45 };
+    function spawn(y) { // 눈송이: 작은 눈은 점, 가끔 큰 결정 모양
+      const big = Math.random() < 0.08;
+      return { x: Math.random() * W, y, r: big ? Math.random() * 5 + 6 : Math.random() * 2.2 + 0.6,
+        vy: big ? Math.random() * 0.4 + 0.35 : Math.random() * 0.6 + 0.25, ph: Math.random() * 6.28,
+        gold: !big && Math.random() < 0.15, big, rot: Math.random() * 6.28 };
+    }
+    function flake(p, a) {
+      g.save(); g.translate(p.x, p.y); g.rotate(p.rot + p.y / 300);
+      g.strokeStyle = `rgba(240,248,255,${a})`; g.lineWidth = 1.4; g.beginPath();
+      for (let k = 0; k < 6; k++) {
+        g.rotate(Math.PI / 3); g.moveTo(0, 0); g.lineTo(0, p.r);
+        g.moveTo(0, p.r * 0.55); g.lineTo(p.r * 0.25, p.r * 0.75); g.moveTo(0, p.r * 0.55); g.lineTo(-p.r * 0.25, p.r * 0.75);
+      }
+      g.stroke(); g.restore();
     }
     size();
     addEventListener("resize", size);
     (function step(t) {
       g.clearRect(0, 0, W, H);
       for (const p of ps) {
-        p.y += p.vy; p.x += Math.sin(t / 2400 + p.ph) * 0.15;
-        if (p.y > H + 4) Object.assign(p, spawn(-4));
-        const a = 0.35 + 0.45 * Math.abs(Math.sin(t / 900 + p.ph));
-        g.fillStyle = p.gold ? `rgba(245,198,79,${a})` : `rgba(235,240,255,${a * 0.7})`;
+        p.y += p.vy; p.x += Math.sin(t / 2400 + p.ph) * 0.35;
+        if (p.y > H + 12) Object.assign(p, spawn(-12));
+        const a = 0.45 + 0.4 * Math.abs(Math.sin(t / 1100 + p.ph));
+        if (p.big) { flake(p, a * 0.75); continue; }
+        g.fillStyle = p.gold ? `rgba(245,198,79,${a})` : `rgba(245,250,255,${a * 0.85})`;
         g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.28); g.fill();
       }
       requestAnimationFrame(step);

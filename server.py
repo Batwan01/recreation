@@ -740,6 +740,11 @@ def api(path, body):
         return {}, True
 
     # 편지 관리
+    if path == "/api/wipe":  # 편지·체크인·추첨 기록 전부 삭제
+        if body.get("confirm") != "지우기":
+            raise ApiError("확인 문구가 필요해요.")
+        db.wipe()
+        return {}, False
     if path == "/api/letter/hide":
         db.letter_hide(int(body["id"]), bool(body.get("hidden", True)))
         return {}, False

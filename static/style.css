@@ -1183,3 +1183,21 @@ h2 .muted { font-size: 13px; font-weight: 500; margin-left: 4px; }
 .skip-letter { width: 100%; margin-top: 10px; min-height: 46px; }
 .ph-grid textarea { font-family: "Gowun Batang", "Pretendard", sans-serif; }
 section p.muted code { font-family: ui-monospace, Menlo, monospace; font-size: .92em; padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, .08); }
+
+/* 숨김 타일: 팀 수에 맞춘 균형 배치, 마지막 줄 가운데 */
+.tiles { display: flex; flex-wrap: wrap; justify-content: center; align-content: stretch; gap: 12px; }
+.tiles .tile {
+  flex: none; min-height: 0;
+  width: calc((100% - 12px * (var(--cols, 4) - 1)) / var(--cols, 4));
+  height: calc((100% - 12px * (var(--rows, 2) - 1)) / var(--rows, 2));
+}
+/* 타일 글자: 카드 크기에 맞춰 커지게 */
+.tiles .tile { container-type: size; padding: 0 clamp(14px, 4cqw, 28px); gap: clamp(10px, 3cqw, 20px); }
+.tiles .tile .tn { width: clamp(30px, 26cqh, 64px); height: clamp(30px, 26cqh, 64px); font-size: clamp(14px, 12cqh, 30px); flex: none; }
+.tiles .tile b { font-size: clamp(16px, min(11cqw, 22cqh), 46px); }
+.tiles .tile .tq::before { width: clamp(24px, 22cqh, 56px); height: clamp(24px, 22cqh, 56px); }
+/* 카드가 높으면 번호·이름·선물을 세로로 가운데 정렬 */
+.tiles.tall .tile { flex-direction: column; justify-content: center; text-align: center; padding: 14px; gap: clamp(8px, 5cqh, 18px); }
+.tiles.tall .tile b { flex: none; max-width: 100%; }
+.tiles.tall .tile .tq { order: -1; }
+.tiles.tall .tile .tn { position: absolute; top: 12px; left: 14px; width: clamp(28px, 14cqh, 44px); height: clamp(28px, 14cqh, 44px); font-size: clamp(13px, 7cqh, 20px); }

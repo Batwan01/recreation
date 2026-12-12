@@ -287,9 +287,25 @@ function renderBoard() {
 
 // 숨김 모드: 팀 번호 순 타일. 점수는 안 보이고, 점수를 받으면 +10 같은 숫자만 떠오른다.
 const tileShown = {};
+// 팀 수와 화면 크기에 맞춰 칸 수를 고른다: 가로로 긴 카드(약 2:1) + 빈 칸 최소. 마지막 줄은 가운데로.
 function fitTiles() {
   const box = $("#tiles");
-  box.style.height = Math.max(300, innerHeight - box.getBoundingClientRect().top - 74) + "px";
+  const H = Math.max(300, innerHeight - box.getBoundingClientRect().top - 74);
+  box.style.height = H + "px";
+  const n = S ? S.teams.length : box.children.length, W = box.clientWidth, G = 12;
+  if (!n || !W) return;
+  let best = null;
+  for (let cols = 1; cols <= Math.min(n, 8); cols++) {
+    const rows = Math.ceil(n / cols);
+    const w = (W - G * (cols - 1)) / cols, h = (H - G * (rows - 1)) / rows;
+    if (w < 150) break;
+    const empty = cols * rows - n; // 마지막 줄 빈 칸
+    const score = Math.abs(Math.log((w / h) / 1.6)) * 0.6 + (empty / cols) * 1.2;
+    if (!best || score < best.score) best = { cols, rows, score };
+  }
+  box.style.setProperty("--cols", best.cols);
+  box.style.setProperty("--rows", best.rows);
+  box.classList.toggle("tall", (H - G * (best.rows - 1)) / best.rows > 150);
 }
 function renderTiles() {
   const box = $("#tiles");

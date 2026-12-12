@@ -1167,3 +1167,19 @@ h2 .muted { font-size: 13px; font-weight: 500; margin-left: 4px; }
 .prompt.qwerty { font-size: clamp(32px, calc(128vw / var(--len, 20)), 88px); word-break: normal; overflow-wrap: anywhere; }
 .letter::before { width: 42px; height: 30px; top: -15px; }
 .letter::after { top: 14px; bottom: auto; right: 14px; }
+
+/* 영타 문제 편집 */
+.ph-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 12px; align-items: start; }
+.ph-grid textarea { height: 420px; resize: vertical; font-size: 15px; line-height: 1.6; }
+.ph-preview { height: 420px; overflow: auto; border: 1px solid rgba(255, 255, 255, .1); border-radius: 10px; background: rgba(0, 0, 0, .18); padding: 4px; }
+.ph-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 10px; padding: 7px 10px; border-radius: 8px; }
+.ph-row:nth-child(odd) { background: rgba(255, 255, 255, .03); }
+.ph-row code { font-family: ui-monospace, Menlo, monospace; color: var(--gold-2); font-size: 15px; overflow-wrap: anywhere; }
+.ph-row span { grid-row: 2; font-size: 13px; color: var(--ink-2); }
+.ph-row em { font-style: normal; font-size: 11px; color: var(--gold); border: 1px solid rgba(245, 198, 79, .4); border-radius: 999px; padding: 0 6px; margin-left: 4px; }
+.ph-row button { grid-row: 1 / 3; grid-column: 2; align-self: center; min-height: 30px; padding: 4px 12px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 8px; color: var(--ink); }
+.ph-row.used { opacity: .5; }
+.ph-row.used:hover { opacity: 1; }
+.skip-letter { width: 100%; margin-top: 10px; min-height: 46px; }
+.ph-grid textarea { font-family: "Gowun Batang", "Pretendard", sans-serif; }
+section p.muted code { font-family: ui-monospace, Menlo, monospace; font-size: .92em; padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, .08); }

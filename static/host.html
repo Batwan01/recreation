@@ -257,6 +257,15 @@
           <div class="row" style="margin-top:10px"><button class="primary" id="save-rosters">명단·문제 저장</button></div>
         </section>
         <section>
+          <h2>영타 문제 <span class="muted" id="ph-count"></span></h2>
+          <p class="muted">한 줄에 하나. <code>정답</code>만 쓰면 영타는 자동으로 만들어져요. 화면에 다른 글자를 보여주려면 <code>정답 | 보여줄 글자</code>로 쓰세요.</p>
+          <div class="ph-grid">
+            <textarea id="set-phrases" rows="14" placeholder="메리 크리스마스&#10;한지회 영원하라 | gksglgh dudnjsgkfk"></textarea>
+            <div class="ph-preview" id="ph-preview"></div>
+          </div>
+          <div class="row" style="margin-top:10px"><button class="primary" id="save-phrases">영타 문제 저장</button><span class="muted" id="ph-dirty"></span></div>
+        </section>
+        <section>
           <h2>사진 속 누구게</h2>
           <form class="row" id="photo-form">
             <input type="file" id="photo-file" accept="image/*">

@@ -818,7 +818,57 @@ function renderRosters() {
   $("#set-attendees").value = S.rosters.attendees.join("\n");
   $("#set-echo").value = S.questions.echo.join("\n");
   $("#set-ox").value = S.questions.ox.map((q) => `${q.q} | ${q.a}`).join("\n");
+  $("#set-phrases").value = (S.questions.phrases || []).map((x) => x.p ? `${x.a} | ${x.p}` : x.a).join("\n");
+  phrasePreview(false);
 }
+
+// ---- 영타 문제: 한 줄 = "정답" 또는 "정답 | 보여줄 글자"
+const Q_CHO = "rRseEfaqQtTdwWczxvg";
+const Q_JUNG = ["k", "o", "i", "O", "j", "p", "u", "P", "h", "hk", "ho", "hl", "y", "n", "nj", "np", "nl", "b", "m", "ml", "l"];
+const Q_JONG = ["", "r", "R", "rt", "s", "sw", "sg", "e", "f", "fr", "fa", "fq", "ft", "fx", "fv", "fg", "a", "q", "qt", "t", "T", "d", "w", "c", "z", "x", "v", "g"];
+const Q_JAMO = Object.fromEntries("ㄱr ㄲR ㄳrt ㄴs ㄵsw ㄶsg ㄷe ㄸE ㄹf ㄺfr ㄻfa ㄼfq ㄽft ㄾfx ㄿfv ㅀfg ㅁa ㅂq ㅃQ ㅄqt ㅅt ㅆT ㅇd ㅈw ㅉW ㅊc ㅋz ㅌx ㅍv ㅎg ㅏk ㅐo ㅑi ㅒO ㅓj ㅔp ㅕu ㅖP ㅗh ㅘhk ㅙho ㅚhl ㅛy ㅜn ㅝnj ㅞnp ㅟnl ㅠb ㅡm ㅢml ㅣl".split(" ").map((t) => [t[0], t.slice(1)]));
+function toQwerty(text) {
+  let out = "";
+  for (const ch of text) {
+    const c = ch.charCodeAt(0);
+    if (c >= 0xac00 && c <= 0xd7a3) { const i = c - 0xac00; out += Q_CHO[Math.floor(i / 588)] + Q_JUNG[Math.floor((i % 588) / 28)] + Q_JONG[i % 28]; }
+    else out += Q_JAMO[ch] ?? ch;
+  }
+  return out;
+}
+function parsePhrases(text) {
+  const seen = new Set(), out = [];
+  for (const line of text.split("\n")) {
+    const [a = "", p = ""] = line.split(/[|｜]/, 2).map((t) => t.trim());
+    if (a && !seen.has(a)) { seen.add(a); out.push({ a, p }); }
+  }
+  return out;
+}
+function phrasePreview(dirty = true) {
+  const items = parsePhrases($("#set-phrases").value);
+  const used = new Set(S.used_phrases || []);
+  $("#ph-count").textContent = `${items.length}개 · 안 쓴 문제 ${items.filter((x) => !used.has(x.a)).length}개`;
+  $("#ph-dirty").textContent = dirty ? "저장하지 않은 변경이 있어요" : "";
+  $("#ph-preview").innerHTML = items.map((x) => `<div class="ph-row ${used.has(x.a) ? "used" : ""}">
+      <code>${esc(x.p || toQwerty(x.a))}</code><span>${esc(x.a)}${x.p ? ` <em>직접 입력</em>` : ""}</span>
+      <button type="button" class="ghost" data-ph-start="${esc(x.a)}">${used.has(x.a) ? "다시 출제" : "출제"}</button></div>`).join("")
+    || `<span class="muted">문제가 없어요.</span>`;
+}
+$("#set-phrases").addEventListener("input", () => phrasePreview(true));
+$("#save-phrases").addEventListener("click", async () => {
+  const j = await post("/api/rosters", { phrases: $("#set-phrases").value });
+  toast(`영타 문제 ${j.phrases}개를 저장했어요`);
+  sig.rosters = null;
+});
+$("#ph-preview").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-ph-start]");
+  if (!b) return;
+  if ($("#ph-dirty").textContent) return toast("먼저 영타 문제를 저장해 주세요");
+  if (S.game && S.game.status !== "applied" && !confirm("진행 중인 게임을 닫고 이 문제로 시작할까요? 반영하지 않은 점수는 사라집니다.")) return;
+  if (S.game) await post("/api/game/close", {}, true);
+  await post("/api/game/start", { type: "g3", answer: b.dataset.phStart });
+  setTab("g3");
+});
 document.addEventListener("click", (e) => {
   if (e.target.classList.contains("rm")) {
     const box = e.target.closest(".chips");

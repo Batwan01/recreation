@@ -30,7 +30,7 @@ function stepName() {
       await api("/api/checkin", { device, name: v });
       name = v;
       localStorage.setItem("lastName", v);
-      letter ? stepDone() : stepWrite();
+      letter ? stepDone() : localStorage.getItem("skipLetter") ? stepSkipped() : stepWrite();
     } catch (e) {
       $("#err").innerHTML = `<div class="result no">${esc(e.message)}</div>`;
       $("#go").disabled = false;
@@ -53,6 +53,7 @@ function stepWrite() {
     </div>
     <button class="primary big" id="send">${letter ? "고쳐서 보내기" : "편지 보내기"}</button>
     <div id="err"></div>
+    ${letter ? "" : `<button class="skip-letter" id="skip">편지 없이 입장하기</button>`}
     <button class="ghost" id="rename">이름 바꾸기</button>`;
   const note = () => ($("#anon-note").innerHTML = $("#anon").checked
     ? "익명 편지는 <b>추첨에서 제외</b>돼요. 화면에는 '익명'으로 보여요."
@@ -60,6 +61,7 @@ function stepWrite() {
   $("#anon").onchange = note;
   note();
   $("#rename").onclick = stepName;
+  if ($("#skip")) $("#skip").onclick = () => { localStorage.setItem("skipLetter", "1"); stepSkipped(); };
   $("#send").onclick = async () => {
     const text = $("#text").value.trim();
     if (text.length < 2) return ($("#err").innerHTML = `<div class="result no">편지 내용을 써 주세요</div>`);
@@ -74,6 +76,17 @@ function stepWrite() {
       $("#send").disabled = false;
     }
   };
+}
+
+function stepSkipped() {
+  body.innerHTML = `<div class="sent">
+      <div class="env"></div>
+      <b>${esc(name)}님, 입장 완료!</b>
+      <span class="muted">편지는 나중에 이 페이지에서 언제든 쓸 수 있어요.<br>이름과 함께 쓴 편지만 경품 추첨에 들어가요 🎁</span>
+    </div>
+    <a class="btn primary big" href="/play">게임 참가하러 가기 →</a>
+    <button id="write">지금 편지 쓰기</button>`;
+  $("#write").onclick = () => { localStorage.removeItem("skipLetter"); stepWrite(); };
 }
 
 function stepDone() {

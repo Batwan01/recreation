@@ -134,7 +134,7 @@ def default_state():
         "round": 1,
         "settings": dict(DEFAULT_SETTINGS),
         "rosters": {"members": [], "attendees": []},
-        "questions": {"echo": [], "ox": []},
+        "questions": {"echo": [], "ox": [], "phrases": [{"a": p, "p": ""} for p in PHRASES]},
         "log": [],
         "used_words": [],
         "used_phrases": [],
@@ -180,6 +180,25 @@ def now_ms():
 def add_score(team, delta, note):
     state["teams"][team]["score"] += delta
     state["log"].append({"t": now_ms(), "team": team, "delta": delta, "note": note, "round": state["round"]})
+
+
+def phrase_list():
+    """영타 문제: [{a: 정답 한글, p: 화면에 보여줄 글자(비면 자동 영타)}]"""
+    return [x for x in state["questions"].get("phrases", []) if x.get("a")]
+
+
+def phrase_prompt(x):
+    return x.get("p") or to_qwerty(x["a"])
+
+
+def parse_phrases(text):
+    out, seen = [], set()
+    for line in clean_lines(text, 500, 120):
+        parts = [t.strip() for t in re.split(r"[|｜]", line, maxsplit=1)] + [""]
+        a, p = parts[0][:60], parts[1][:80]
+        if a and a not in seen:
+            seen.add(a); out.append({"a": a, "p": p})
+    return out
 
 
 def pick(pool, used_key, n):
@@ -358,10 +377,21 @@ def start_game(body):
     st = state
     typ = body.get("type")
     if typ == "g3":
-        chosen = pick(PHRASES, "used_phrases", 1)
-        if chosen is None:
-            raise ApiError("남은 문장이 없습니다. 설정에서 사용 기록을 초기화하세요.")
-        return new_game("g3", to_qwerty(chosen[0]), chosen[0])
+        items = phrase_list()
+        if not items:
+            raise ApiError("설정에서 영타 문제를 먼저 넣어 주세요.")
+        if body.get("answer"):  # 설정에서 고른 문제로 바로 출제
+            x = next((i for i in items if i["a"] == body["answer"]), None)
+            if not x:
+                raise ApiError("그 문제를 찾지 못했어요.")
+            if x["a"] not in st["used_phrases"]:
+                st["used_phrases"].append(x["a"])
+        else:
+            chosen = pick([i["a"] for i in items], "used_phrases", 1)
+            if chosen is None:
+                raise ApiError("남은 문장이 없습니다. 설정에서 사용 기록을 초기화하세요.")
+            x = next(i for i in items if i["a"] == chosen[0])
+        return new_game("g3", phrase_prompt(x), x["a"])
     if typ == "g4":
         chosen = pick(PASSAGES, "used_passages", 1)
         if chosen is None:
@@ -489,7 +519,7 @@ def public_state(role):
     if host:
         s["remaining"] = {
             "words": len(WORDS) - len(set(state["used_words"]) & set(WORDS)),
-            "phrases": len(PHRASES) - len(set(state["used_phrases"]) & set(PHRASES)),
+            "phrases": len({x["a"] for x in phrase_list()} - set(state["used_phrases"])),
             "passages": len(PASSAGES) - len(set(state["used_passages"]) & set(PASSAGES)),
         }
         s["rosters"] = state["rosters"]
@@ -625,7 +655,9 @@ def api(path, body):
                 if m:
                     qs.append({"q": m.group(1).strip(), "a": "O" if m.group(2) in "Oo○" else "X"})
             st["questions"]["ox"] = qs
-        return {"ox": len(st["questions"]["ox"])}, True
+        if "phrases" in body:
+            st["questions"]["phrases"] = parse_phrases(body["phrases"])
+        return {"ox": len(st["questions"]["ox"]), "phrases": len(st["questions"]["phrases"])}, True
     if not st["setup"]:
         raise ApiError("먼저 팀과 라운드를 설정하세요.")
 

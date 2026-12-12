@@ -1,4 +1,6 @@
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
+@import url("https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap");
+@font-face { font-family: "Antique Book Cover"; src: url("/fonts/antique_book_cover.otf") format("opentype"); font-display: swap; unicode-range: U+0030-0039, U+0041-005A, U+0061-007A; }
 
 /* 크리스마스·연말 테마: 밤 숲 초록 + 크리스마스 레드 + 골드 + 눈 */
 :root {
@@ -17,7 +19,7 @@
   --accent: #e63946;
   --ok: #45d38c;
   --r: 14px;
-  --font: "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font: "Antique Book Cover", "Gowun Batang", "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -988,3 +990,180 @@ button.primary:hover, a.btn.primary:hover { filter: brightness(1.08); border-col
 
 main { padding-bottom: 34px; }
 .tile { background: linear-gradient(180deg, rgba(31, 90, 64, .9), rgba(14, 42, 33, .95)); }
+:root {
+  --i-gift: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%278%27%20width%3D%2718%27%20height%3D%274%27%20rx%3D%271%27%2F%3E%3Cpath%20d%3D%27M5%2012v8a1%201%200%200%200%201%201h12a1%201%200%200%200%201-1v-8M12%208v13M12%208C10%204%206.5%204%206.5%206.2%206.5%208%2012%208%2012%208zM12%208c2-4%205.5-4%205.5-1.8C17.5%208%2012%208%2012%208z%27%2F%3E%3C%2Fsvg%3E");
+  --i-star: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20fill%3D%27black%27%20stroke%3D%27none%27%20d%3D%27M12%202.5l2.9%206%206.6.9-4.8%204.6%201.2%206.5L12%2017.4%206.1%2020.5l1.2-6.5L2.5%209.4l6.6-.9z%27%2F%3E%3C%2Fsvg%3E");
+  --i-tree: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20fill%3D%27black%27%20stroke%3D%27none%27%20d%3D%27M12%202l3.6%205H14l4%205h-2.4l4.4%206H4l4.4-6H6l4-5H8.4z%27%2F%3E%3Crect%20fill%3D%27black%27%20stroke%3D%27none%27%20x%3D%2710.6%27%20y%3D%2718%27%20width%3D%272.8%27%20height%3D%274%27%20rx%3D%27.5%27%2F%3E%3C%2Fsvg%3E");
+  --i-snow: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%202v20M3.3%207l17.4%2010M3.3%2017L20.7%207M9%203.5l3%202%203-2M9%2020.5l3-2%203%202%27%2F%3E%3C%2Fsvg%3E");
+  --i-bow: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20fill%3D%27black%27%20stroke%3D%27none%27%20d%3D%27M12%2011C9.5%205.5%202.5%204.5%202.5%208.5c0%203%204.8%203.8%209.5%202.5zm0%200c2.5-5.5%209.5-6.5%209.5-2.5%200%203-4.8%203.8-9.5%202.5zM10.6%2010.4h2.8l3.4%2010-4.8-3.2-4.8%203.2z%27%2F%3E%3C%2Fsvg%3E");
+  --i-list: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9%206h11M9%2012h11M9%2018h11%27%2F%3E%3Ccircle%20cx%3D%274.5%27%20cy%3D%276%27%20r%3D%271.2%27%20fill%3D%27black%27%2F%3E%3Ccircle%20cx%3D%274.5%27%20cy%3D%2712%27%20r%3D%271.2%27%20fill%3D%27black%27%2F%3E%3Ccircle%20cx%3D%274.5%27%20cy%3D%2718%27%20r%3D%271.2%27%20fill%3D%27black%27%2F%3E%3C%2Fsvg%3E");
+  --i-people: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%279%27%20cy%3D%278%27%20r%3D%273.5%27%2F%3E%3Cpath%20d%3D%27M2.5%2020c.8-3.6%203.4-5.5%206.5-5.5s5.7%201.9%206.5%205.5%27%2F%3E%3Ccircle%20cx%3D%2717%27%20cy%3D%279%27%20r%3D%272.5%27%2F%3E%3Cpath%20d%3D%27M17.5%2014c2.2.2%203.6%201.7%204%204%27%2F%3E%3C%2Fsvg%3E");
+  --i-camera: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%208a2%202%200%200%201%202-2h2.5l1.5-2h6l1.5%202H19a2%202%200%200%201%202%202v10a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2z%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2713%27%20r%3D%274%27%2F%3E%3C%2Fsvg%3E");
+  --i-chat: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%204h11a2%202%200%200%201%202%202v6a2%202%200%200%201-2%202H9l-4%203v-3H4a2%202%200%200%201-2-2V6a2%202%200%200%201%202-2z%27%2F%3E%3Cpath%20d%3D%27M19.5%208H20a2%202%200%200%201%202%202v5a2%202%200%200%201-2%202h-1v2.5L16%2017%27%2F%3E%3C%2Fsvg%3E");
+  --i-ox: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%277%27%20cy%3D%2712%27%20r%3D%274.5%27%2F%3E%3Cpath%20d%3D%27M14%207.5l7%209M21%207.5l-7%209%27%2F%3E%3C%2Fsvg%3E");
+  --i-cho: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%206h7v12M14%206v12h7%27%2F%3E%3C%2Fsvg%3E");
+  --i-dice: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%273%27%20width%3D%2718%27%20height%3D%2718%27%20rx%3D%274%27%2F%3E%3Ccircle%20cx%3D%278%27%20cy%3D%278%27%20r%3D%271.3%27%20fill%3D%27black%27%2F%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%271.3%27%20fill%3D%27black%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%271.3%27%20fill%3D%27black%27%2F%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%278%27%20r%3D%271.3%27%20fill%3D%27black%27%2F%3E%3Ccircle%20cx%3D%278%27%20cy%3D%2716%27%20r%3D%271.3%27%20fill%3D%27black%27%2F%3E%3C%2Fsvg%3E");
+  --i-spark: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20fill%3D%27black%27%20stroke%3D%27none%27%20d%3D%27M11%202l1.9%206.1L19%2010l-6.1%201.9L11%2018l-1.9-6.1L3%2010l6.1-1.9zM19%2014.5l.8%202.2%202.2.8-2.2.8-.8%202.2-.8-2.2-2.2-.8%202.2-.8z%27%2F%3E%3C%2Fsvg%3E");
+  --i-check: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%279%27%2F%3E%3Cpath%20d%3D%27M8%2012.5l2.7%202.7L16.5%209%27%2F%3E%3C%2Fsvg%3E");
+  --i-qr: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%273%27%20width%3D%277%27%20height%3D%277%27%20rx%3D%271.5%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%273%27%20width%3D%277%27%20height%3D%277%27%20rx%3D%271.5%27%2F%3E%3Crect%20x%3D%273%27%20y%3D%2714%27%20width%3D%277%27%20height%3D%277%27%20rx%3D%271.5%27%2F%3E%3Cpath%20d%3D%27M14%2014h3v3M21%2014v.01M14%2021h.01M17.5%2017.5H21V21h-3.5z%27%2F%3E%3C%2Fsvg%3E");
+  --i-flame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20fill%3D%27black%27%20stroke%3D%27none%27%20d%3D%27M12%202c1%204%206.5%206%206.5%2012a6.5%206.5%200%200%201-13%200c0-3.2%201.6-5.3%203.2-6.4%200%202.1%201%203.7%202.6%203.7C10.8%208.8%2010.4%205%2012%202z%27%2F%3E%3C%2Fsvg%3E");
+  --i-equal: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%209h14M5%2015h14%27%2F%3E%3C%2Fsvg%3E");
+}
+
+/* ================================================================
+   디자인 정돈: 버튼 3종 · 크기 3단계 · 직접 그린 아이콘
+   ================================================================ */
+.ico { display: inline-block; width: 1.1em; height: 1.1em; flex: none; vertical-align: -.18em; background: currentColor;
+  -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
+
+/* 버튼 */
+button, a.btn {
+  min-height: 40px; padding: 8px 16px; line-height: 1.2;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .13); border-radius: 10px;
+  color: var(--ink); font-weight: 700; letter-spacing: -.01em; text-decoration: none; box-shadow: none;
+  transition: background .15s, border-color .15s, transform .15s, color .15s;
+}
+button:hover, a.btn:hover { background: rgba(255, 255, 255, .11); border-color: rgba(255, 255, 255, .24); transform: translateY(-1px); }
+button:active, a.btn:active { transform: translateY(0) scale(.98); }
+button:focus-visible, a.btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+button.primary, a.btn.primary {
+  background: linear-gradient(180deg, #ef4955, #d42f3c); border: 1px solid rgba(255, 255, 255, .12); color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 2px 6px rgba(0, 0, 0, .25); text-shadow: none;
+}
+button.primary:hover, a.btn.primary:hover { background: linear-gradient(180deg, #f5545f, #dc3743); border-color: rgba(255, 255, 255, .2); filter: none; }
+button.big, a.btn.big { min-height: 52px; padding: 12px 26px; font-size: 18px; border-radius: 12px; }
+button.ghost { min-height: 32px; padding: 4px 8px; background: none; border: 0; color: var(--ink-2); text-decoration: none; }
+button.ghost:hover { background: none; color: var(--ink); transform: none; }
+
+/* 입력칸: 1px · 어두운 유리 */
+input[type=text], input[type=number], input[type=password], select, textarea {
+  border: 1px solid rgba(255, 255, 255, .14); background: rgba(0, 0, 0, .22); border-radius: 10px;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245, 198, 79, .18); }
+.chip { border: 1px solid rgba(255, 255, 255, .14); background: rgba(0, 0, 0, .22); }
+.chip input[type=number] { border: 0; background: transparent; box-shadow: none; }
+.chip button { min-height: 0; border: 0; border-left: 1px solid rgba(255, 255, 255, .12); border-radius: 0; background: none; transform: none; }
+
+/* 상단 바 */
+.top { height: 64px; }
+.tabs { gap: 0; }
+.tabs button { min-height: 40px; padding: 0 13px; background: none; border: 0; border-radius: 0; color: var(--ink-2); position: relative; box-shadow: none; }
+.tabs button::after { content: ""; position: absolute; left: 13px; right: 13px; bottom: 2px; height: 2px; border-radius: 2px; background: var(--gold); transform: scaleX(0); transition: transform .2s; }
+.tabs button:hover { background: none; color: var(--ink); transform: none; }
+.tabs button.on { background: none; color: var(--ink); box-shadow: none; }
+.tabs button.on::after { transform: scaleX(1); }
+.qr-btn, .mute-btn { min-height: 36px; padding: 6px 12px; font-size: 14px; border-radius: 10px; background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .13); color: var(--ink); }
+.qr-btn:hover, .mute-btn:hover { background: rgba(255, 255, 255, .11); border-color: rgba(255, 255, 255, .24); }
+.qr-btn::before { content: ""; width: 16px; height: 16px; background: var(--gold); -webkit-mask: var(--i-qr) center / contain no-repeat; mask: var(--i-qr) center / contain no-repeat; }
+.round-box button { min-height: 32px; width: 32px; padding: 0; border-radius: 8px; }
+.brand::before {
+  content: ""; display: inline-block; width: 20px; height: 20px; margin-right: 8px; vertical-align: -3px;
+  background: linear-gradient(180deg, #3fe08a, #1f7a4d); -webkit-mask: var(--i-tree) center / contain no-repeat; mask: var(--i-tree) center / contain no-repeat;
+}
+
+/* 세그먼트 · 스테퍼 · 칩 */
+.seg { background: rgba(0, 0, 0, .22); border: 1px solid rgba(255, 255, 255, .12); border-radius: 10px; padding: 3px; }
+.seg button { min-height: 32px; padding: 4px 14px; border: 0; border-radius: 7px; background: none; color: var(--ink-2); transform: none; }
+.seg button.on { background: rgba(255, 255, 255, .14); color: var(--ink); }
+.stepper button { min-height: 48px; width: 48px; padding: 0; font-size: 22px; }
+.reveal-bar [data-reveal] { min-height: 36px; padding: 6px 16px; border-radius: 999px; }
+.reveal-bar [data-reveal="1"] { border-color: rgba(245, 198, 79, .55); color: var(--gold-2); background: rgba(245, 198, 79, .08); }
+.rb-custom input { height: 36px; }
+.rb-custom button { min-height: 36px; }
+.reveal-bar .primary { min-height: 40px; }
+.rv-skip { min-height: 44px; padding: 10px 20px; background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .2); }
+
+/* 점수 패드: 옅은 바탕, 숫자 강조 */
+.pad-btns button { min-height: 54px; font-size: 21px; font-weight: 900; background: rgba(69, 211, 140, .08); border-color: rgba(69, 211, 140, .26); color: #c9f7df; }
+.pad-btns button:hover { background: rgba(69, 211, 140, .18); border-color: rgba(69, 211, 140, .55); }
+.pad-btns.minus button { min-height: 38px; font-size: 15px; background: rgba(230, 57, 70, .07); border-color: rgba(230, 57, 70, .25); color: #ffc2c6; }
+.pad-btns.minus button:hover { background: rgba(230, 57, 70, .16); border-color: rgba(230, 57, 70, .55); }
+
+/* 카드·패널: 얇은 테두리, 그림자 한 단계 */
+.game-bar, .stage-head, .lo-panel, .loy-card, .prompt, .lane, .echo-team, .lo-draw, .ox-ans .ox, .settings section, .empty {
+  border-color: rgba(255, 255, 255, .09);
+}
+.game-bar, .lo-panel, .loy-card, .prompt { background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .025)); box-shadow: 0 10px 30px rgba(0, 0, 0, .28); }
+.game-bar::before { content: none; }
+.game-bar .title small { font-size: 13px; font-weight: 500; }
+.timer { font-weight: 800; letter-spacing: -.02em; }
+
+/* 섹션 제목: 굵은 제목 + 옅은 줄 */
+h2 { font-size: 15px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); border-bottom-color: rgba(255, 255, 255, .08); }
+h2 .muted { font-size: 13px; font-weight: 500; margin-left: 4px; }
+
+/* 스코어보드 꼬리표: 칩 + 아이콘 */
+.tcard .gp { display: inline-flex; align-items: center; gap: .35em; padding: .18em .65em; border-radius: 999px; background: rgba(255, 255, 255, .07); font-weight: 700; }
+.tcard .gp:empty { display: none; }
+.tcard.hot .gp { background: rgba(255, 168, 76, .14); color: #ffc685; }
+.tcard.tie .gp { background: rgba(245, 198, 79, .12); }
+.tcard.hot .gp::before, .tcard.tie .gp::before { content: ""; width: .95em; height: .95em; background: currentColor; -webkit-mask: var(--i-flame) center / contain no-repeat; mask: var(--i-flame) center / contain no-repeat; }
+.tcard.tie .gp::before { -webkit-mask-image: var(--i-equal); mask-image: var(--i-equal); }
+.tcard .sc, .tcard .rk { font-variant-numeric: tabular-nums; }
+.tcard.pod.p1::before {
+  content: ""; width: clamp(22px, calc(var(--h) * .1), 44px); height: clamp(22px, calc(var(--h) * .1), 44px);
+  background: linear-gradient(180deg, #fff3c4, var(--gold)); -webkit-mask: var(--i-star) center / contain no-repeat; mask: var(--i-star) center / contain no-repeat;
+  filter: drop-shadow(0 0 10px rgba(245, 198, 79, .8));
+}
+.reveal.landed.first .rv-name::before {
+  content: ""; display: block; width: .42em; height: .42em; margin: 0 auto .08em; flex-basis: 100%;
+  background: linear-gradient(180deg, #fff3c4, var(--gold)); -webkit-mask: var(--i-star) center / contain no-repeat; mask: var(--i-star) center / contain no-repeat;
+}
+.tile .tq::before {
+  content: ""; display: block; width: 28px; height: 28px; background: color-mix(in srgb, var(--tc) 70%, #fff);
+  -webkit-mask: var(--i-gift) center / contain no-repeat; mask: var(--i-gift) center / contain no-repeat; opacity: .85;
+}
+
+/* 레이스 기록 칸: 시간 크게, 차이·점수 작게 */
+.lane .stat { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; line-height: 1.1; }
+.lane .stat .t { font-size: 18px; font-weight: 800; }
+.lane .stat .sub { font-size: 12px; font-weight: 600; color: var(--ink-2); margin-top: 2px; }
+.lane .stat .sub b { color: var(--gold); margin-left: 0; }
+.race.compact .lane .stat .t { font-size: 15px; }
+.race.compact .lane .stat .sub { font-size: 11px; }
+
+/* 의리 테스트 카드 아이콘 */
+.loy-card .ic { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 26px;
+  background: rgba(245, 198, 79, .1); border: 1px solid rgba(245, 198, 79, .25); color: var(--gold); }
+.loy-card::after { content: none; }
+.loy-card button { min-height: 46px; }
+
+/* 추첨 방법 */
+.lo-methods button { min-height: 0; padding: 12px 14px; align-items: flex-start; border-radius: 12px; }
+.lo-methods button b { display: inline-flex; align-items: center; gap: 8px; }
+.lo-methods button b .ico { color: var(--gold); }
+.lo-methods button.on { background: rgba(245, 198, 79, .09); border-color: rgba(245, 198, 79, .55); box-shadow: inset 3px 0 0 var(--gold); }
+.lo-draw .dh button { min-height: 32px; padding: 4px 12px; }
+.lo-card { min-height: 0; align-items: stretch; transform: none; }
+.lo-card:hover { transform: translateY(-2px); }
+.rv-reason { display: inline-flex; align-items: center; gap: 10px; }
+.rv-reason .ico { color: var(--gold); }
+
+/* 편지 리본 · 편지지 */
+.letter::before, .paper::after {
+  content: ""; width: 34px; height: 26px; top: -13px; font-size: 0;
+  background: #c22634; -webkit-mask: var(--i-bow) center / contain no-repeat; mask: var(--i-bow) center / contain no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .25));
+}
+.paper::after { top: -14px; right: 18px; }
+.letter::after { content: ""; width: 22px; height: 22px; background: hsl(var(--lh) 50% 45% / .18); -webkit-mask: var(--i-snow) center / contain no-repeat; mask: var(--i-snow) center / contain no-repeat; }
+.hello-head b::before { content: ""; display: inline-block; width: 22px; height: 22px; margin-right: 8px; vertical-align: -3px;
+  background: linear-gradient(180deg, #3fe08a, #1f7a4d); -webkit-mask: var(--i-tree) center / contain no-repeat; mask: var(--i-tree) center / contain no-repeat; }
+.sent .env::before { content: ""; display: block; width: 72px; height: 72px; margin: 0 auto; background: var(--gold);
+  -webkit-mask: var(--i-gift) center / contain no-repeat; mask: var(--i-gift) center / contain no-repeat; }
+
+/* 폰 버튼 */
+.pick-team button { min-height: 56px; border-radius: 12px; box-shadow: inset 4px 0 0 var(--tc); }
+.pick-team.many button { min-height: 46px; }
+.pick-team button.on { background: linear-gradient(180deg, #ef4955, #d42f3c); color: #fff; border-color: rgba(255, 255, 255, .2); box-shadow: inset 4px 0 0 var(--tc), 0 0 0 2px rgba(245, 198, 79, .6); }
+.ox-btns button { min-height: 0; border-radius: 20px; }
+.ox-btns button.on { background: rgba(255, 255, 255, .92); border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold); }
+.phead button { min-height: 30px; padding: 4px 12px; font-size: 13px; border-radius: 999px; }
+.um { min-height: 32px; padding: 4px 12px; font-size: 15px; border-radius: 999px; }
+.photo-list .ph button, .lt-act button { min-height: 28px; padding: 3px 10px; font-size: 13px; }
+.lt-act button { color: #2a2338; background: rgba(255, 255, 255, .6); border-color: rgba(0, 0, 0, .15); }
+/* 영타 문제: 길이에 맞춰 글자 크기를 줄여 한 줄에 */
+.prompt.qwerty { font-size: clamp(32px, calc(128vw / var(--len, 20)), 88px); word-break: normal; overflow-wrap: anywhere; }
+.letter::before { width: 42px; height: 30px; top: -15px; }
+.letter::after { top: 14px; bottom: auto; right: 14px; }

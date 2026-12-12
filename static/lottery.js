@@ -43,7 +43,8 @@ function renderLottery() {
       || `<span class="muted">추첨 대상 편지가 없어요.</span>`;
   }
   if (changed("lo-history", LT.draws)) {
-    const label = { random: "🎲 랜덤", ai: "🤖 AI 심사", manual: "✋ 직접 선발" };
+    const ic = (n) => `<i class="ico" style="--ico:var(--i-${n})"></i>`;
+    const label = { random: ic("dice") + " 랜덤", ai: ic("spark") + " AI 심사", manual: ic("check") + " 직접 선발" };
     $("#lo-history").innerHTML = [...LT.draws].reverse().map((d) => `<div class="lo-draw">
         <div class="dh"><b>${label[d.method] || d.method}</b><span class="muted">${new Date(d.created_at).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })}${d.criteria ? " · " + esc(d.criteria) : ""}</span>
           <button data-announce="${d.id}" class="primary">발표</button><button data-del-draw="${d.id}">삭제</button></div>
@@ -108,7 +109,7 @@ function announce(draw, k = 0) {
     nameEl.innerHTML = `<span style="--tc:var(--gold)">${esc(w.author)}</span>`;
     nameEl.style.removeProperty("--tc");
     const body = w.body.length > 120 ? w.body.slice(0, 120) + "…" : w.body;
-    $("#rv-sub").innerHTML = `${w.reason ? `<div class="rv-reason">🤖 ${esc(w.reason)}</div>` : ""}
+    $("#rv-sub").innerHTML = `${w.reason ? `<div class="rv-reason"><i class="ico" style="--ico:var(--i-spark)"></i>${esc(w.reason)}</div>` : ""}
       <div class="rv-letter"><span>To. ${esc(w.to)}</span>${esc(body)}</div>`;
     FX.crash();
     FX.confetti(220);

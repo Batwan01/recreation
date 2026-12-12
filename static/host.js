@@ -643,7 +643,7 @@ function renderTyping(type) {
 function buildTyping(type, g, body) {
   const running = g.status === "running";
   const promptHtml = type === "g3"
-    ? `<div class="prompt qwerty">${esc(g.prompt)}${showAnswer || !running ? `<span class="answer">정답: ${esc(g.answer)}</span>` : ""}</div>`
+    ? `<div class="prompt qwerty" style="--len:${Math.max(12, g.prompt.length)}">${esc(g.prompt)}${showAnswer || !running ? `<span class="answer">정답: ${esc(g.answer)}</span>` : ""}</div>`
     : `<div class="prompt passage">${esc(g.prompt)}</div>`;
   const feed = [...g.subs].reverse().map((s) => `<div>
       <span class="${s.ok ? "o" : "x"}">${s.ok ? "정답" : "오답"}</span>
@@ -736,8 +736,8 @@ function updateRace(type, g) {
     el.querySelector(".who span").textContent = (L.f ? L.f.name : L.r.name) || "";
     el.querySelector(".bar").style.width = (L.f ? 100 : L.r.pct) + "%";
     el.querySelector(".stat").innerHTML = L.f
-      ? `${fmtSec(L.f.elapsed)}${L.f.rank > 1 ? ` <small>+${fmtSec(L.f.gap)}</small>` : ""} <b>${L.f.points ? "+" + L.f.points : "0"}</b>`
-      : `${L.r.pct}%`;
+      ? `<span class="t">${fmtSec(L.f.elapsed)}</span><span class="sub">${L.f.rank > 1 ? `+${fmtSec(L.f.gap)} · ` : ""}<b>${L.f.points ? "+" + L.f.points + "점" : "0점"}</b></span>`
+      : `<span class="t">${L.r.pct}%</span>`;
   });
 }
 // 새 정답 팀이 생길 때마다 큰 배너

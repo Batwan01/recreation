@@ -1,12 +1,12 @@
 "use strict";
 // 의리 테스트: 명단 쓰기 2종 · 초성 퀴즈 · 이구동성 · 사진 속 누구게 · OX 서바이벌 (진행자 화면)
 const LOYALTY = {
-  list_members: { icon: "📜", name: "한지회 아는 만큼 쓰기", desc: "제한 시간 동안 아는 회원 이름을 최대한 많이. 팀원이 맞힌 이름을 합쳐서 셉니다." },
-  list_attendees: { icon: "🙋", name: "오늘 참석자 이름 쓰기", desc: "오늘 온 사람 이름을 최대한 많이. 입장 체크인 + 미리 넣은 명단이 정답." },
-  chosung: { icon: "ㄱ", name: "초성 퀴즈", desc: "회원 이름 초성을 보고 누구인지 먼저 맞히기. 팀별 첫 정답 순위." },
-  photo: { icon: "📷", name: "사진 속 누구게", desc: "화면의 사진 속 인물을 먼저 맞히기. 사진은 설정에서 올려요." },
-  echo: { icon: "🗣️", name: "이구동성", desc: "같은 질문에 팀원 모두 같은 답을! 가장 많이 겹친 답의 인원수가 점수." },
-  ox: { icon: "⭕", name: "OX 서바이벌", desc: "틀리면 탈락, 마지막까지 살아남은 인원이 많은 팀이 이겨요." },
+  list_members: { icon: "list", name: "한지회 아는 만큼 쓰기", desc: "제한 시간 동안 아는 회원 이름을 최대한 많이. 팀원이 맞힌 이름을 합쳐서 셉니다." },
+  list_attendees: { icon: "people", name: "오늘 참석자 이름 쓰기", desc: "오늘 온 사람 이름을 최대한 많이. 입장 체크인 + 미리 넣은 명단이 정답." },
+  chosung: { icon: "cho", name: "초성 퀴즈", desc: "회원 이름 초성을 보고 누구인지 먼저 맞히기. 팀별 첫 정답 순위." },
+  photo: { icon: "camera", name: "사진 속 누구게", desc: "화면의 사진 속 인물을 먼저 맞히기. 사진은 설정에서 올려요." },
+  echo: { icon: "chat", name: "이구동성", desc: "같은 질문에 팀원 모두 같은 답을! 가장 많이 겹친 답의 인원수가 점수." },
+  ox: { icon: "ox", name: "OX 서바이벌", desc: "틀리면 탈락, 마지막까지 살아남은 인원이 많은 팀이 이겨요." },
 };
 let loyShowAnswer = false;
 
@@ -34,7 +34,7 @@ function renderLoyalty() {
     };
     body.innerHTML = `${busy ? `<div class="empty" style="margin-bottom:16px">다른 게임(${esc(g.label)})이 진행 중입니다. <button id="loy-close-other">그 게임 닫기</button></div>` : ""}
       <div class="loy-grid">${Object.entries(LOYALTY).map(([k, v]) => `<div class="loy-card">
-        <div class="ic">${v.icon}</div><b>${v.name}</b><p>${v.desc}</p>
+        <div class="ic"><i class="ico" style="--ico:var(--i-${v.icon})"></i></div><b>${v.name}</b><p>${v.desc}</p>
         <span class="muted">${ready[k]}</span>
         ${k === "echo" ? `<input type="text" id="echo-q" maxlength="100" placeholder="질문 직접 입력 (비우면 저장된 질문에서)">` : ""}
         <button class="primary" data-loy="${k}" ${busy ? "disabled" : ""}>시작</button></div>`).join("")}</div>`;

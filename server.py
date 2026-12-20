@@ -661,6 +661,15 @@ def api(path, body):
             for i in range(n)
         ]
         return {}, True
+    if path == "/api/reset-test":  # 테스트 기록 지우기: 팀 이름·편지·명단·문제·설정만 남긴다
+        keep = {k: st[k] for k in ("setup", "title", "rounds", "settings", "rosters", "questions")}
+        teams = [{"name": t["name"], "score": 0} for t in st["teams"]]
+        st.clear()
+        st.update(default_state())
+        st.update(keep)
+        st["teams"] = teams
+        db.wipe_test()
+        return {}, True
     if path == "/api/reset":
         keep = {k: st[k] for k in ("rosters", "questions")}
         st.clear()

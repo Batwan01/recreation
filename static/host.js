@@ -1017,6 +1017,11 @@ $("#wipe-db").addEventListener("click", async () => {
   if (typeof loadLetters === "function") loadLetters(true);
   toast("편지·체크인을 모두 지웠어요");
 });
+$("#test-reset").addEventListener("click", async () => {
+  if (!confirm("테스트 기록을 지울까요?\n\n남는 것: 팀 이름, 편지, 명단·문제·사진, 설정\n지우는 것: 점수, 라운드, 점수 기록, 진행 중 게임, 사용한 문제, 입장 체크인, 추첨 기록")) return;
+  const j = await post("/api/reset-test");
+  if (j && j.ok !== false) toast("테스트 기록을 지웠어요");
+});
 $("#full-reset").addEventListener("click", () => {
   if (confirm("정말 전부 지울까요? 점수도 사라집니다.")) post("/api/reset");
 });

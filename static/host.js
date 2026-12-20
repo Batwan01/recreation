@@ -661,11 +661,12 @@ function buildTyping(type, g, body) {
   const promptHtml = type === "g3"
     ? `<div class="prompt qwerty" style="--len:${Math.max(12, g.prompt.length)}">${esc(g.prompt)}${showAnswer || !running ? `<span class="answer">정답: ${esc(g.answer)}</span>` : ""}</div>`
     : `<div class="prompt passage">${esc(g.prompt)}</div>`;
+  const hide = g.rank_hidden; // 장문: 마감 전엔 정답 여부·시간을 감춰 등수를 숨긴다
   const feed = [...g.subs].reverse().map((s) => `<div>
-      <span class="${s.ok ? "o" : "x"}">${s.ok ? "정답" : "오답"}</span>
+      <span class="${hide ? "" : s.ok ? "o" : "x"}">${hide ? "제출" : s.ok ? "정답" : "오답"}</span>
       <span><b>${esc(S.teams[s.team].name)}</b> ${esc(s.name)}</span>
       <span class="txt">${running && !showAnswer ? "" : esc(s.text)}</span>
-      <span class="num muted">${fmtSec(s.t - g.started_at)}</span></div>`).join("");
+      <span class="num muted">${hide ? "" : fmtSec(s.t - g.started_at)}</span></div>`).join("");
   const controls = running
     ? `<button class="primary big" id="t-end">제출 마감</button>
        ${type === "g3" ? `<button id="t-ans">${showAnswer ? "정답 숨기기" : "정답 보기"}</button>` : ""}`
@@ -677,7 +678,7 @@ function buildTyping(type, g, body) {
   body.innerHTML = `${promptHtml}
     <div class="split ${S.teams.length > 10 ? "wide" : ""}">
       <div>
-        <h2>실시간 레이스 <span class="muted" style="font-weight:600;letter-spacing:0">팀에서 가장 앞선 사람 기준 · 순위는 서버 도착 순</span></h2>
+        <h2>실시간 레이스 <span class="muted" style="font-weight:600;letter-spacing:0">팀에서 가장 앞선 사람 기준 · ${type === "g4" ? "등수는 마감하면 공개" : "순위는 서버 도착 순"}</span></h2>
         <div class="race-slot"></div>
         <div class="row" style="margin-top:16px">${controls}</div>
       </div>
@@ -710,7 +711,8 @@ function updateRace(type, g) {
   if (!R || R.id !== g.id) return;
   const by = Object.fromEntries(g.race.map((r) => [r.team, r]));
   const fin = Object.fromEntries(g.ranking.map((r) => [r.team, r]));
-  const lanes = S.teams.map((t, i) => ({ i, t, r: by[i] || { pct: 0, name: "", rank: null }, f: fin[i] }));
+  const lanes = S.teams.map((t, i) => ({ i, t, r: by[i] || { pct: 0, name: "", rank: null }, f: fin[i] }))
+    .map((L) => ({ ...L, d: !!(L.f || L.r.done) }));
   lanes.sort((a, b) => (a.f ? a.f.rank : 1e9) - (b.f ? b.f.rank : 1e9) || b.r.pct - a.r.pct || a.i - b.i);
   const n = lanes.length;
   const cols = n > 20 ? 3 : n > 10 ? 2 : 1;
@@ -731,7 +733,7 @@ function updateRace(type, g) {
       R.el.appendChild(el);
     }
     const prev = R.order[L.i];
-    if (prev !== undefined && idx < prev && L.r.pct > 0 && !L.f) {
+    if (prev !== undefined && idx < prev && L.r.pct > 0 && !L.d) {
       el.classList.remove("up"); void el.offsetWidth; el.classList.add("up");
       if (idx === 0 && !anyFinished && g.status === "running" && Date.now() - lastLeadBanner > 1800) {
         lastLeadBanner = Date.now();
@@ -745,23 +747,42 @@ function updateRace(type, g) {
     el.style.left = `calc((100% - ${(cols - 1) * 10}px) / ${cols} * ${c} + ${c * 10}px)`;
     el.style.transform = `translateY(${r * LANE_H}px)`;
     el.style.setProperty("--tc", teamColor(L.i));
-    el.classList.toggle("done", !!L.f);
+    el.classList.toggle("done", L.d);
     el.classList.toggle("first", !!L.f && L.f.rank === 1);
-    el.querySelector(".pos").textContent = L.f ? medal(L.f.rank) : idx + 1;
+    el.querySelector(".pos").textContent = L.f ? medal(L.f.rank) : L.d ? "✓" : idx + 1;
     el.querySelector(".who b").textContent = L.t.name;
     el.querySelector(".who span").textContent = (L.f ? L.f.name : L.r.name) || "";
-    el.querySelector(".bar").style.width = (L.f ? 100 : L.r.pct) + "%";
+    el.querySelector(".bar").style.width = (L.d ? 100 : L.r.pct) + "%";
     el.querySelector(".stat").innerHTML = L.f
       ? `<span class="t">${fmtSec(L.f.elapsed)}</span><span class="sub">${L.f.rank > 1 ? `+${fmtSec(L.f.gap)} · ` : ""}<b>${L.f.points ? "+" + L.f.points + "점" : "0점"}</b></span>`
-      : `<span class="t">${L.r.pct}%</span>`;
+      : L.d ? `<span class="t">통과</span>` : `<span class="t">${L.r.pct}%</span>`;
   });
 }
 // 새 정답 팀이 생길 때마다 큰 배너
 const seenFinish = {};
+const seenPassed = {};
 function raceEvents(g) {
+  // 장문 진행 중: 등수 없이 '통과'만 알린다
+  const passed = g.race ? g.race.filter((r) => r.done).map((r) => r.team) : [];
+  const was = seenPassed[g.id];
+  seenPassed[g.id] = passed;
+  if (g.rank_hidden && was) {
+    for (const t of passed.filter((t) => !was.includes(t))) {
+      FX.banner(`<b>${esc(S.teams[t].name)}</b> 통과!`, "small", 1500);
+      FX.play("place");
+    }
+  }
   const prev = seenFinish[g.id];
   seenFinish[g.id] = g.ranking.length;
   if (prev === undefined) return;
+  if (g.type === "g4" && prev === 0 && g.ranking.length) {
+    // 마감: 등수 한꺼번에 공개, 1등만 크게
+    const r = g.ranking[0];
+    FX.banner(`<small>🥇 1등</small><b>${esc(S.teams[r.team].name)}</b><span>${esc(r.name)} · ${fmtSec(r.elapsed)}</span>`, "win", 3500);
+    FX.play("win");
+    FX.confetti();
+    return;
+  }
   for (const r of g.ranking.slice(prev)) {
     const big = r.rank === 1;
     FX.banner(`<small>${medal(r.rank)} ${r.rank}등 통과</small><b>${esc(S.teams[r.team].name)}</b><span>${esc(r.name)} · ${fmtSec(r.elapsed)}${big ? "" : ` (+${fmtSec(r.gap)})`}</span>`, big ? "win" : "", big ? 3000 : 2000);

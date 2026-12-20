@@ -45,15 +45,21 @@ function myRank() {
   return g && me ? g.ranking.find((r) => r.team === me.team) : null;
 }
 
+function myPassed() {
+  const g = S.game;
+  return !!(g && me && g.race && g.race.some((r) => r.team === me.team && r.done));
+}
+
 function render() {
   const g = S.game;
   const rank = myRank();
+  const passed = myPassed();
   const phase = !S.setup ? "nosetup" : !me ? "join" : !g ? "wait" : counting() ? "count" : g.status;
   const extra = !g ? null
     : g.type === "ox" ? [g.qi, g.phase, g.alive.includes(myKey()), g.correct]
     : g.type === "echo" ? null
     : isList(g) ? null
-    : [rank && rank.rank, result && result.gameId === g.id && result.correct];
+    : [rank && rank.rank, passed, result && result.gameId === g.id && result.correct];
   const key = JSON.stringify([phase, me, g && g.id, extra, phase === "join" && S.teams.map((t) => t.name), g && !!g.prompt,
     g && g.status !== "running" && g.ranking]);
   $("#me").textContent = me ? `${S.teams[me.team].name} · ${me.name}` : "참가하기";
@@ -118,6 +124,12 @@ function render() {
     body.innerHTML = `<div class="result ok">우리 팀 ${rank.rank}등!
       <small>${esc(rank.name)} · ${(rank.elapsed / 1000).toFixed(2)}초</small></div>
       ${g.race ? `<h2>실시간 레이스</h2>` : ""}<div id="live"></div>`;
+    return;
+  }
+  if (g.rank_hidden && passed) {
+    body.innerHTML = `<div class="result ok">통과!
+      <small>등수는 마감하면 공개돼요.</small></div>
+      <h2>실시간 레이스</h2><div id="live"></div>`;
     return;
   }
   const oneLine = g.type !== "g4";
@@ -269,13 +281,13 @@ function updateLive() {
   if (!box || !g || !me || !g.race) return;
   const by = Object.fromEntries(g.race.map((r) => [r.team, r]));
   const fin = Object.fromEntries(g.ranking.map((r) => [r.team, r]));
-  const lanes = S.teams.map((t, i) => ({ i, t, pct: fin[i] ? 100 : (by[i] ? by[i].pct : 0), f: fin[i] }))
+  const lanes = S.teams.map((t, i) => ({ i, t, pct: fin[i] ? 100 : (by[i] ? by[i].pct : 0), f: fin[i], d: !!(fin[i] || (by[i] && by[i].done)) }))
     .sort((a, b) => (a.f ? a.f.rank : 1e9) - (b.f ? b.f.rank : 1e9) || b.pct - a.pct || a.i - b.i);
   // 팀이 많으면 상위 5팀 + 우리 팀만
   const shown = lanes.map((L, idx) => ({ ...L, idx })).filter((L) => lanes.length <= 10 || L.idx < 5 || L.i === me.team);
-  box.innerHTML = `<div class="mini-race">${shown.map(({ idx, ...L }) => `<div class="mr ${L.i === me.team ? "me" : ""} ${L.f ? "done" : ""}" style="--tc:${teamColor(L.i)}">
-    <span>${L.f ? medal(L.f.rank) : idx + 1}</span><span class="t">${esc(L.t.name)}</span>
-    <span class="tr"><i style="width:${L.pct}%"></i></span><span class="p">${L.f ? "통과" : L.pct + "%"}</span></div>`).join("")}</div>`;
+  box.innerHTML = `<div class="mini-race">${shown.map(({ idx, ...L }) => `<div class="mr ${L.i === me.team ? "me" : ""} ${L.d ? "done" : ""}" style="--tc:${teamColor(L.i)}">
+    <span>${L.f ? medal(L.f.rank) : L.d ? "✓" : idx + 1}</span><span class="t">${esc(L.t.name)}</span>
+    <span class="tr"><i style="width:${L.pct}%"></i></span><span class="p">${L.d ? "통과" : L.pct + "%"}</span></div>`).join("")}</div>`;
 }
 
 const seenFinish = {};
@@ -285,7 +297,9 @@ function finishEvents() {
   const prev = seenFinish[g.id];
   seenFinish[g.id] = g.ranking.length;
   if (prev === undefined) return;
-  for (const r of g.ranking.slice(prev)) {
+  // 장문: 마감 때 등수가 한꺼번에 공개되면 우리 팀 배너만
+  const fresh = g.type === "g4" && prev === 0 ? g.ranking.filter((r) => r.team === me.team) : g.ranking.slice(prev);
+  for (const r of fresh) {
     const mine = r.team === me.team;
     FX.banner(`<small>${medal(r.rank)} ${r.rank}등</small><b>${esc(S.teams[r.team].name)}</b><span>${mine ? "우리 팀이에요!" : esc(r.name) + " 통과"}</span>`, mine ? "win" : "", mine ? 2600 : 1500);
     if (mine) { FX.play("win"); FX.confetti(100); }
@@ -330,7 +344,7 @@ async function send() {
     const j = await post("/api/submit", { game_id: gameId, team: me.team, name: me.name, text });
     if (!j.ok) { showResult({ error: j.error }); return; }
     result = { gameId, ...j, text };
-    if (j.correct && j.rank) { lastKey = ""; tag = ""; await refresh(); return; }
+    if (j.correct && (j.rank || j.hidden)) { lastKey = ""; tag = ""; await refresh(); return; }
     showResult(result);
   } catch (e) {
     showResult({ error: "전송 실패. 인터넷 연결을 확인하세요." });

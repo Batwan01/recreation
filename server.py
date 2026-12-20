@@ -332,10 +332,16 @@ def prefix_len(a, b):
     return n
 
 
+def rank_hidden(game):
+    """장문은 진행 중에 등수를 숨기고 마감하면 공개한다."""
+    return game["type"] == "g4" and game["status"] == "running"
+
+
 def race(game):
     """영타·장문 실시간 진행률: 팀에서 가장 앞선 사람 기준. 정답 팀은 100%."""
     total = max(1, len(game["answer"]))
     done = {r["team"]: r for r in first_ranking(game)}
+    hide = rank_hidden(game)
     best = {}
     for p in game.get("live", {}).values():
         if p["team"] not in best or p["n"] > best[p["team"]]["n"]:
@@ -343,10 +349,12 @@ def race(game):
     out = []
     for team in set(best) | set(done):
         if team in done:
-            out.append({"team": team, "name": done[team]["name"], "pct": 100, "rank": done[team]["rank"]})
+            out.append({"team": team, "name": done[team]["name"], "pct": 100, "done": True,
+                        "rank": None if hide else done[team]["rank"]})
         else:
             b = best[team]
-            out.append({"team": team, "name": b["name"], "pct": min(99, round(b["n"] * 100 / total)), "rank": None})
+            out.append({"team": team, "name": b["name"], "pct": min(99, round(b["n"] * 100 / total)),
+                        "done": False, "rank": None})
     return out
 
 
@@ -456,7 +464,8 @@ def public_game(g, role):
     host = role == "host"
     pg = {k: g[k] for k in ("id", "type", "status", "started_at", "prompt")}
     pg["label"] = LABELS.get(g["type"], "")
-    pg["ranking"] = game_ranking(g)
+    pg["rank_hidden"] = rank_hidden(g)
+    pg["ranking"] = [] if pg["rank_hidden"] else game_ranking(g)
     t = g["type"]
     if t in ("g3", "g4"):
         pg["race"] = race(g)
@@ -901,6 +910,8 @@ def game_submit(body):
     else:  # chosung, photo
         ok = norm_name(text) in g["answers"]
     g["subs"].append({"team": team, "name": name, "text": text[:2000], "ok": ok, "t": t, "err": err})
+    if rank_hidden(g):
+        return {"correct": ok, "err": err, "rank": None, "hidden": True, "elapsed": t - g["started_at"]}
     rank = next((r["rank"] for r in first_ranking(g) if r["team"] == team), None)
     return {"correct": ok, "err": err, "rank": rank, "elapsed": t - g["started_at"]}
 

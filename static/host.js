@@ -449,6 +449,8 @@ function revealTop(g) {
   const dur = openReveal(`${g.label} 순위는…?`);
   rollNames(dur, () => {
     rv.done = true;
+    revealed.add(g.id);
+    render();
     $("#reveal").className = "reveal landed board";
     $("#rv-q").textContent = `${g.label} 순위`;
     $("#rv-name").innerHTML = "";
@@ -672,16 +674,20 @@ function renderTyping(type) {
     return;
   }
 
-  if (changed(key, [g.id, g.status, g.ranking, g.subs.length, showAnswer])) buildTyping(type, g, body);
+  if (changed(key, [g.id, g.status, g.ranking, g.subs.length, showAnswer, revealed.has(g.id)])) buildTyping(type, g, body);
   updateRace(type, g, body);
   raceEvents(g);
 }
+const revealed = new Set(); // 두구두구로 등수를 공개한 게임
+// 마감했어도 두구두구 전에는 보드를 감춘다
+const boardHidden = (g) => g.rank_hidden || (g.status === "ended" && g.ranking.length > 0 && !revealed.has(g.id));
 function buildTyping(type, g, body) {
   const running = g.status === "running";
+  const waitReveal = g.status === "ended" && boardHidden(g);
   const promptHtml = type === "g3"
     ? `<div class="prompt qwerty" style="--len:${Math.max(12, g.prompt.length)}">${esc(g.prompt)}${showAnswer || !running ? `<span class="answer">정답: ${esc(g.answer)}</span>` : ""}</div>`
     : `<div class="prompt passage">${esc(g.prompt)}</div>`;
-  const hide = g.rank_hidden; // 영타·장문: 마감 전엔 정답 여부·시간을 감춰 등수를 숨긴다
+  const hide = boardHidden(g); // 영타·장문: 공개 전엔 정답 여부·시간을 감춰 등수를 숨긴다
   const feed = [...g.subs].reverse().map((s) => `<div>
       <span class="${hide ? "" : s.ok ? "o" : "x"}">${hide ? "제출" : s.ok ? "정답" : "오답"}</span>
       <span><b>${esc(S.teams[s.team].name)}</b> ${esc(s.name)}</span>
@@ -691,7 +697,9 @@ function buildTyping(type, g, body) {
     ? `<button class="primary big" id="t-end">제출 마감</button>
        ${type === "g3" ? `<button id="t-ans">${showAnswer ? "정답 숨기기" : "정답 보기"}</button>` : ""}`
     : g.status === "ended"
-      ? `<button class="primary big" id="t-apply">점수 반영</button>${g.ranking.length ? `<button id="t-reveal">등수 다시 공개</button>` : ""}<button id="t-close">반영 안 하고 닫기</button>`
+      ? waitReveal
+        ? `<button class="primary big" id="t-reveal">🥁 결과 공개</button>`
+        : `<button class="primary big" id="t-apply">점수 반영</button>${g.ranking.length ? `<button id="t-reveal">등수 다시 공개</button>` : ""}<button id="t-close">반영 안 하고 닫기</button>`
       : `<span class="accent" style="font-weight:800">점수 반영 완료</span><button class="primary big" id="t-next">다음 문제</button><button id="t-close">닫기</button>`;
 
   const keep = raceEls[type] && raceEls[type].id === g.id ? raceEls[type].el : null;
@@ -699,8 +707,8 @@ function buildTyping(type, g, body) {
     <div class="split ${S.teams.length > 10 ? "wide" : ""}">
       <div>
         ${hide
-          ? `<h2>레이스 비공개 <span class="muted" style="font-weight:600;letter-spacing:0">제출 마감하면 두구두구로 1~10등 공개</span></h2>
-             <div class="race-hidden"><b class="num">${(g.passed || []).length}</b><span>/ ${S.teams.length}팀 통과</span></div>`
+          ? `<h2>레이스 비공개 <span class="muted" style="font-weight:600;letter-spacing:0">${running ? "제출 마감하면 두구두구로 1~10등 공개" : "결과 공개를 누르면 두구두구"}</span></h2>
+             <div class="race-hidden"><b class="num">${running ? (g.passed || []).length : g.ranking.length}</b><span>/ ${S.teams.length}팀 통과</span></div>`
           : `<h2>레이스 결과 <span class="muted" style="font-weight:600;letter-spacing:0">팀별 첫 정답 · 순위는 서버 도착 순</span></h2>
              <div class="race-slot"></div>`}
         <div class="row" style="margin-top:16px">${controls}</div>

@@ -29,8 +29,30 @@ function trackHold(g) {
   if (g.rank_hidden) { sawHidden[g.id] = 1; return; }
   if (sawHidden[g.id] && !holdUntil[g.id]) {
     holdUntil[g.id] = Date.now() + HOLD_MS;
-    setTimeout(() => { lastKey = ""; render(); finishEvents(); }, HOLD_MS + 50);
+    if (g.ranking.length) FX.drumroll(HOLD_MS / 1000);
+    setTimeout(() => {
+      lastKey = ""; render(); finishEvents();
+      if (g.ranking.length) FX.crash();
+    }, HOLD_MS + 50);
   }
+}
+// 폰 두구두구: 팀 이름이 돌다가 점점 느려진다
+function rollPhone(g) {
+  const el = $("#pdrum");
+  if (!el) return;
+  const names = g.ranking.length ? g.ranking.slice(0, 10).map((r) => r.team) : S.teams.map((_, i) => i);
+  const t0 = Date.now(), end = holdUntil[g.id];
+  let last = -1;
+  (function tick() {
+    if (!$("#pdrum") || Date.now() >= end) return;
+    let i = 0;
+    if (names.length > 1) do { i = Math.floor(Math.random() * names.length); } while (i === last);
+    last = i;
+    el.textContent = S.teams[names[i]].name;
+    el.style.setProperty("--tc", teamColor(names[i]));
+    const p = (Date.now() - t0) / (end - t0);
+    setTimeout(tick, 50 + 280 * Math.pow(p, 2.4));
+  })();
 }
 const holding = (g) => !!(g && holdUntil[g.id] && Date.now() < holdUntil[g.id]);
 
@@ -69,7 +91,7 @@ function myPassed() {
 function render() {
   const g = S.game;
   const rank = myRank();
-  const passed = myPassed();
+  const passed = myPassed() || !!(g && g.rank_hidden && result && result.gameId === g.id && result.correct);
   const phase = !S.setup ? "nosetup" : !me ? "join" : !g ? "wait" : counting() ? "count" : holding(g) ? "drum" : g.status;
   const extra = !g ? null
     : g.type === "ox" ? [g.qi, g.phase, g.alive.includes(myKey()), g.correct]
@@ -120,7 +142,9 @@ function render() {
     return;
   }
   if (phase === "drum") {
-    body.innerHTML = `<div class="wait"><b>두구두구…</b><span class="muted">앞 화면에서 등수를 공개하고 있어요!</span></div>`;
+    body.innerHTML = `<div class="wait"><b>두구두구…</b><span class="muted">이번 문제 순위는?</span>
+      <div class="pdrum" id="pdrum"></div></div>`;
+    rollPhone(g);
     return;
   }
   if (!g || g.status === "applied") {
@@ -132,7 +156,7 @@ function render() {
       : rank ? `우리 팀 ${rank.rank}등!` : "결과를 앞 화면에서 확인하세요.";
     body.innerHTML = `<div class="wait"><b>마감</b><span class="muted">${what}</span></div>
       ${g.type === "ox" && g.correct ? `<div class="result ${answers[g.id + ":" + g.qi] === g.correct ? "ok" : "no"}">마지막 문제 정답: ${g.correct}</div>` : ""}
-      ${rankList(g)}`;
+      ${rankList(g, RACE[g.type] && sawHidden[g.id])}`;
     return;
   }
   if (g.type === "ox") return renderOx(g, body);
@@ -147,8 +171,8 @@ function render() {
     return;
   }
   if (g.rank_hidden && passed) {
-    body.innerHTML = `<div class="result ok">통과!
-      <small>등수는 마감하면 두구두구로 공개돼요.</small></div>
+    body.innerHTML = `<div class="result ok big-ok">정답! 🎉
+      <small>우리 팀 통과. 등수는 마감하면 두구두구로 공개돼요.</small></div>
       <div id="live"></div>`;
     return;
   }
@@ -347,11 +371,11 @@ function tickCount() {
 function tickAll() { tickCount(); tickList(); tickOx(); }
 setInterval(tickAll, 200);
 
-function rankList(g) {
+function rankList(g, cascade = false) {
   if (!g.ranking.length) return "";
   const val = (r) => FIRST[g.type] ? `${(r.elapsed / 1000).toFixed(2)}초`
     : g.type === "echo" ? `${r.score}명 일치` : g.type === "ox" ? `${r.score}명 생존` : `${r.score}명`;
-  return `<table class="rank"><tbody>${g.ranking.map((r) => `<tr class="${me && r.team === me.team ? "me" : ""}"><td class="r num">${r.rank}</td>
+  return `<table class="rank ${cascade ? "cascade" : ""}"><tbody>${g.ranking.map((r, i) => `<tr class="${me && r.team === me.team ? "me" : ""}" style="animation-delay:${Math.min(i, 12) * 0.25}s"><td class="r num">${r.rank}</td>
     <td><b>${esc(S.teams[r.team].name)}</b> ${FIRST[g.type] ? `<span class="muted">${esc(r.name)}</span>` : ""}</td>
     <td class="num">${val(r)}</td></tr>`).join("")}</tbody></table>`;
 }
@@ -370,7 +394,10 @@ async function send() {
     const j = await post("/api/submit", { game_id: gameId, team: me.team, name: me.name, text });
     if (!j.ok) { showResult({ error: j.error }); return; }
     result = { gameId, ...j, text };
-    if (j.correct && (j.rank || j.hidden)) { lastKey = ""; tag = ""; await refresh(); return; }
+    if (j.correct && (j.rank || j.hidden)) {
+      if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
+      lastKey = ""; render(); tag = ""; await refresh(); return; // 정답이면 입력창을 바로 닫는다
+    }
     showResult(result);
   } catch (e) {
     showResult({ error: "전송 실패. 인터넷 연결을 확인하세요." });
@@ -391,7 +418,9 @@ function showResult(r) {
     diff = `<div class="diff">${esc(t.slice(0, r.err))}<mark>${esc(t.slice(r.err, r.err + 1) || " ")}</mark>${esc(t.slice(r.err + 1))}</div>
       <small>${r.err + 1}번째 글자부터 달라요.</small>`;
   }
-  box.innerHTML = `<div class="result no">틀렸어요. 다시 제출하세요.${diff}</div>`;
+  box.innerHTML = `<div class="result no big-no">오답! ❌<small>다시 고쳐서 제출하세요.</small>${diff}</div>`;
+  box.firstChild.classList.remove("shake"); void box.firstChild.offsetWidth; box.firstChild.classList.add("shake");
+  if (navigator.vibrate) navigator.vibrate([200, 80, 200]);
 }
 
 $("#change").onclick = () => {

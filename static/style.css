@@ -1224,3 +1224,10 @@ section p.muted code { font-family: ui-monospace, Menlo, monospace; font-size: .
 .rv-rank li .pt { text-align: right; font-weight: 900; color: var(--gold); }
 .rv-rank li.first { font-size: clamp(26px, 3vw, 46px); box-shadow: 0 0 40px color-mix(in srgb, var(--gold) 45%, transparent); }
 .rv-rank li.first b { color: var(--gold-2); }
+
+/* 폰: 정답/오답 표시, 두구두구 */
+.result.big-ok, .result.big-no { font-size: 28px; text-align: center; }
+.result.shake { animation: shake .4s; }
+@keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+.pdrum { margin-top: 28px; font-size: 40px; font-weight: 900; color: color-mix(in srgb, var(--tc, var(--gold)) 60%, #fff); min-height: 1.3em; }
+.rank.cascade tr { animation: rv-in .45s backwards; }

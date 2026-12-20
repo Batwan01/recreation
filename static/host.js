@@ -441,6 +441,26 @@ function revealRank(spec) {
       + `<button class="big" data-close>닫기</button>`;
   });
 }
+// 영타·장문 마감: 두구두구 → 1등부터 10등까지 차례로
+function revealTop(g) {
+  const top = g.ranking.slice(0, 10);
+  if (!top.length) return;
+  const names = top.map((r) => ({ name: S.teams[r.team].name, color: teamColor(r.team) }));
+  const dur = openReveal(`${g.label} 순위는…?`);
+  rollNames(dur, () => {
+    rv.done = true;
+    $("#reveal").className = "reveal landed board";
+    $("#rv-q").textContent = `${g.label} 순위`;
+    $("#rv-name").innerHTML = "";
+    $("#rv-sub").innerHTML = `<ol class="rv-rank">${top.map((r, i) => `<li class="${r.rank === 1 ? "first" : ""}" style="--tc:${teamColor(r.team)};animation-delay:${i * 0.35}s">
+      <span class="m">${medal(r.rank)}</span><b>${esc(S.teams[r.team].name)}</b><span class="who">${esc(r.name)}</span>
+      <span class="num">${fmtSec(r.elapsed)}</span><span class="pt">${r.points ? "+" + r.points : ""}</span></li>`).join("")}</ol>`;
+    FX.crash();
+    FX.confetti(260);
+    top.slice(1).forEach((_, i) => setTimeout(() => rv && FX.play("place"), (i + 1) * 350));
+    $("#rv-actions").innerHTML = `<button class="big" data-close>닫기</button>`;
+  }, names);
+}
 function revealAll() {
   if (!S || !anyScored()) return;
   const dur = openReveal("최종 순위를 공개합니다");
@@ -661,7 +681,7 @@ function buildTyping(type, g, body) {
   const promptHtml = type === "g3"
     ? `<div class="prompt qwerty" style="--len:${Math.max(12, g.prompt.length)}">${esc(g.prompt)}${showAnswer || !running ? `<span class="answer">정답: ${esc(g.answer)}</span>` : ""}</div>`
     : `<div class="prompt passage">${esc(g.prompt)}</div>`;
-  const hide = g.rank_hidden; // 장문: 마감 전엔 정답 여부·시간을 감춰 등수를 숨긴다
+  const hide = g.rank_hidden; // 영타·장문: 마감 전엔 정답 여부·시간을 감춰 등수를 숨긴다
   const feed = [...g.subs].reverse().map((s) => `<div>
       <span class="${hide ? "" : s.ok ? "o" : "x"}">${hide ? "제출" : s.ok ? "정답" : "오답"}</span>
       <span><b>${esc(S.teams[s.team].name)}</b> ${esc(s.name)}</span>
@@ -671,15 +691,18 @@ function buildTyping(type, g, body) {
     ? `<button class="primary big" id="t-end">제출 마감</button>
        ${type === "g3" ? `<button id="t-ans">${showAnswer ? "정답 숨기기" : "정답 보기"}</button>` : ""}`
     : g.status === "ended"
-      ? `<button class="primary big" id="t-apply">점수 반영</button><button id="t-close">반영 안 하고 닫기</button>`
+      ? `<button class="primary big" id="t-apply">점수 반영</button>${g.ranking.length ? `<button id="t-reveal">등수 다시 공개</button>` : ""}<button id="t-close">반영 안 하고 닫기</button>`
       : `<span class="accent" style="font-weight:800">점수 반영 완료</span><button class="primary big" id="t-next">다음 문제</button><button id="t-close">닫기</button>`;
 
   const keep = raceEls[type] && raceEls[type].id === g.id ? raceEls[type].el : null;
   body.innerHTML = `${promptHtml}
     <div class="split ${S.teams.length > 10 ? "wide" : ""}">
       <div>
-        <h2>실시간 레이스 <span class="muted" style="font-weight:600;letter-spacing:0">팀에서 가장 앞선 사람 기준 · ${type === "g4" ? "등수는 마감하면 공개" : "순위는 서버 도착 순"}</span></h2>
-        <div class="race-slot"></div>
+        ${hide
+          ? `<h2>레이스 비공개 <span class="muted" style="font-weight:600;letter-spacing:0">제출 마감하면 두구두구로 1~10등 공개</span></h2>
+             <div class="race-hidden"><b class="num">${(g.passed || []).length}</b><span>/ ${S.teams.length}팀 통과</span></div>`
+          : `<h2>레이스 결과 <span class="muted" style="font-weight:600;letter-spacing:0">팀별 첫 정답 · 순위는 서버 도착 순</span></h2>
+             <div class="race-slot"></div>`}
         <div class="row" style="margin-top:16px">${controls}</div>
       </div>
       <div>
@@ -693,9 +716,11 @@ function buildTyping(type, g, body) {
     race.className = "race";
     raceEls[type] = { id: g.id, el: race, order: {} };
   }
-  $(".race-slot", body).replaceWith(race);
+  const slot = $(".race-slot", body);
+  if (slot) slot.replaceWith(race);
   const on = (id, fn) => { const b = $("#" + id, body); if (b) b.onclick = fn; };
   on("t-end", () => post("/api/game/end"));
+  on("t-reveal", () => revealTop(g));
   on("t-ans", () => { showAnswer = !showAnswer; render(); });
   on("t-apply", () => {
     const summary = g.ranking.filter((r) => r.points).map((r) => `${r.rank}등 ${S.teams[r.team].name} +${r.points}`).join("\n");
@@ -708,7 +733,7 @@ const raceEls = {};
 let lastLeadBanner = 0;
 function updateRace(type, g) {
   const R = raceEls[type];
-  if (!R || R.id !== g.id) return;
+  if (!R || R.id !== g.id || !g.race) return;
   const by = Object.fromEntries(g.race.map((r) => [r.team, r]));
   const fin = Object.fromEntries(g.ranking.map((r) => [r.team, r]));
   const lanes = S.teams.map((t, i) => ({ i, t, r: by[i] || { pct: 0, name: "", rank: null }, f: fin[i] }))
@@ -762,25 +787,21 @@ function updateRace(type, g) {
 const seenFinish = {};
 const seenPassed = {};
 function raceEvents(g) {
-  // 장문 진행 중: 등수 없이 '통과'만 알린다
-  const passed = g.race ? g.race.filter((r) => r.done).map((r) => r.team) : [];
-  const was = seenPassed[g.id];
-  seenPassed[g.id] = passed;
-  if (g.rank_hidden && was) {
-    for (const t of passed.filter((t) => !was.includes(t))) {
-      FX.banner(`<b>${esc(S.teams[t].name)}</b> 통과!`, "small", 1500);
+  // 영타·장문 진행 중: 어느 팀인지 없이 '한 팀 통과'만 알린다
+  if (g.rank_hidden) {
+    const n = (g.passed || []).length;
+    const was = seenPassed[g.id];
+    seenPassed[g.id] = n;
+    if (was !== undefined && n > was) {
+      FX.banner(`<b>한 팀 통과!</b><span>지금까지 ${n}팀</span>`, "small", 1300);
       FX.play("place");
     }
   }
   const prev = seenFinish[g.id];
   seenFinish[g.id] = g.ranking.length;
   if (prev === undefined) return;
-  if (g.type === "g4" && prev === 0 && g.ranking.length) {
-    // 마감: 등수 한꺼번에 공개, 1등만 크게
-    const r = g.ranking[0];
-    FX.banner(`<small>🥇 1등</small><b>${esc(S.teams[r.team].name)}</b><span>${esc(r.name)} · ${fmtSec(r.elapsed)}</span>`, "win", 3500);
-    FX.play("win");
-    FX.confetti();
+  if ((g.type === "g3" || g.type === "g4") && prev === 0 && g.ranking.length) {
+    if (seenPassed[g.id] !== undefined) revealTop(g); // 마감: 두구두구 후 1~10등 공개
     return;
   }
   for (const r of g.ranking.slice(prev)) {

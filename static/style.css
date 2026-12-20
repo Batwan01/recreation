@@ -1201,3 +1201,26 @@ section p.muted code { font-family: ui-monospace, Menlo, monospace; font-size: .
 .tiles.tall .tile b { flex: none; max-width: 100%; }
 .tiles.tall .tile .tq { order: -1; }
 .tiles.tall .tile .tn { position: absolute; top: 12px; left: 14px; width: clamp(28px, 14cqh, 44px); height: clamp(28px, 14cqh, 44px); font-size: clamp(13px, 7cqh, 20px); }
+
+/* 영타·장문: 진행 중 레이스 비공개 */
+.race-hidden { display: flex; align-items: baseline; justify-content: center; gap: 12px; padding: 40px 0; border: 2px dashed var(--line, rgba(255,255,255,.2)); border-radius: 16px; }
+.race-hidden b { font-size: 88px; font-weight: 900; color: var(--gold); line-height: 1; }
+.race-hidden span { font-size: 26px; font-weight: 700; color: var(--ink-2); }
+
+/* 영타·장문 마감: 두구두구 후 1~10등 */
+.reveal.board .rv-slot { display: none; }
+.reveal.board .rv-q { margin-bottom: 2.5vh; }
+.rv-rank { list-style: none; margin: 0 auto; padding: 0; width: min(900px, 86vw); text-align: left; }
+.rv-rank li {
+  display: grid; grid-template-columns: 2.6em 1fr auto auto 3.2em; align-items: center; gap: 14px;
+  padding: .32em .7em; margin: .22em 0; border-radius: 12px; font-size: clamp(18px, 2vw, 30px);
+  background: color-mix(in srgb, var(--tc) 18%, rgba(0, 0, 0, .35)); border-left: 6px solid var(--tc);
+  animation: rv-in .5s backwards;
+}
+.rv-rank li .m { text-align: center; font-weight: 900; }
+.rv-rank li b { color: var(--ink); font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rv-rank li .who { color: var(--ink-2); font-weight: 600; font-size: .8em; }
+.rv-rank li .num { font-weight: 800; color: var(--ink-2); }
+.rv-rank li .pt { text-align: right; font-weight: 900; color: var(--gold); }
+.rv-rank li.first { font-size: clamp(26px, 3vw, 46px); box-shadow: 0 0 40px color-mix(in srgb, var(--gold) 45%, transparent); }
+.rv-rank li.first b { color: var(--gold-2); }

@@ -20,6 +20,19 @@ const isList = (g) => g && (g.type === "list_members" || g.type === "list_attend
 const myKey = () => me && `${me.team}:${me.name}`;
 const answers = JSON.parse(sessionStorage.getItem("answers") || "{}"); // 이구동성·OX에서 낸 답 (게임id:문제 → 답)
 const saveAnswer = (k, v) => { answers[k] = v; sessionStorage.setItem("answers", JSON.stringify(answers)); };
+// 영타·장문: 마감하면 앞 화면에서 두구두구 하는 동안 폰은 결과를 잠깐 숨긴다
+const RACE = { g3: 1, g4: 1 };
+const HOLD_MS = 4200;
+const sawHidden = {}, holdUntil = {};
+function trackHold(g) {
+  if (!g || !RACE[g.type]) return;
+  if (g.rank_hidden) { sawHidden[g.id] = 1; return; }
+  if (sawHidden[g.id] && !holdUntil[g.id]) {
+    holdUntil[g.id] = Date.now() + HOLD_MS;
+    setTimeout(() => { lastKey = ""; render(); finishEvents(); }, HOLD_MS + 50);
+  }
+}
+const holding = (g) => !!(g && holdUntil[g.id] && Date.now() < holdUntil[g.id]);
 
 async function refresh() {
   try {
@@ -29,6 +42,7 @@ async function refresh() {
     if (j.same) return tickAll();
     S = j;
     tag = r.headers.get("X-State-Tag") || "";
+    trackHold(S.game);
     if (me && (!S.setup || me.team >= S.teams.length)) { me = null; localStorage.removeItem("me"); }
     render();
     updateLive();
@@ -47,14 +61,16 @@ function myRank() {
 
 function myPassed() {
   const g = S.game;
-  return !!(g && me && g.race && g.race.some((r) => r.team === me.team && r.done));
+  if (!g || !me) return false;
+  if (g.rank_hidden) return (g.passed || []).includes(me.team);
+  return !!(g.race && g.race.some((r) => r.team === me.team && r.done));
 }
 
 function render() {
   const g = S.game;
   const rank = myRank();
   const passed = myPassed();
-  const phase = !S.setup ? "nosetup" : !me ? "join" : !g ? "wait" : counting() ? "count" : g.status;
+  const phase = !S.setup ? "nosetup" : !me ? "join" : !g ? "wait" : counting() ? "count" : holding(g) ? "drum" : g.status;
   const extra = !g ? null
     : g.type === "ox" ? [g.qi, g.phase, g.alive.includes(myKey()), g.correct]
     : g.type === "echo" ? null
@@ -103,6 +119,10 @@ function render() {
     tickCount();
     return;
   }
+  if (phase === "drum") {
+    body.innerHTML = `<div class="wait"><b>두구두구…</b><span class="muted">앞 화면에서 등수를 공개하고 있어요!</span></div>`;
+    return;
+  }
   if (!g || g.status === "applied") {
     body.innerHTML = `<div class="wait"><b>대기 중</b><span class="muted">문제가 시작되면 자동으로 입력창이 열려요.</span></div>`;
     return;
@@ -128,8 +148,8 @@ function render() {
   }
   if (g.rank_hidden && passed) {
     body.innerHTML = `<div class="result ok">통과!
-      <small>등수는 마감하면 공개돼요.</small></div>
-      <h2>실시간 레이스</h2><div id="live"></div>`;
+      <small>등수는 마감하면 두구두구로 공개돼요.</small></div>
+      <div id="live"></div>`;
     return;
   }
   const oneLine = g.type !== "g4";
@@ -278,7 +298,13 @@ function queueProgress(wait = 500) {
 function updateLive() {
   const box = $("#live");
   const g = S && S.game;
-  if (!box || !g || !me || !g.race) return;
+  if (!box || !g || !me) return;
+  if (g.rank_hidden) {
+    const n = (g.passed || []).length;
+    box.innerHTML = `<p class="muted" style="text-align:center;margin:12px 0 0">레이스 비공개 · 지금까지 <b>${n}팀</b> 통과</p>`;
+    return;
+  }
+  if (!g.race) return;
   const by = Object.fromEntries(g.race.map((r) => [r.team, r]));
   const fin = Object.fromEntries(g.ranking.map((r) => [r.team, r]));
   const lanes = S.teams.map((t, i) => ({ i, t, pct: fin[i] ? 100 : (by[i] ? by[i].pct : 0), f: fin[i], d: !!(fin[i] || (by[i] && by[i].done)) }))
@@ -293,12 +319,12 @@ function updateLive() {
 const seenFinish = {};
 function finishEvents() {
   const g = S.game;
-  if (!g || !me || !FIRST[g.type]) return;
+  if (!g || !me || !FIRST[g.type] || holding(g)) return;
   const prev = seenFinish[g.id];
   seenFinish[g.id] = g.ranking.length;
   if (prev === undefined) return;
-  // 장문: 마감 때 등수가 한꺼번에 공개되면 우리 팀 배너만
-  const fresh = g.type === "g4" && prev === 0 ? g.ranking.filter((r) => r.team === me.team) : g.ranking.slice(prev);
+  // 영타·장문: 마감 때 등수가 한꺼번에 공개되면 우리 팀 배너만
+  const fresh = RACE[g.type] && prev === 0 ? g.ranking.filter((r) => r.team === me.team) : g.ranking.slice(prev);
   for (const r of fresh) {
     const mine = r.team === me.team;
     FX.banner(`<small>${medal(r.rank)} ${r.rank}등</small><b>${esc(S.teams[r.team].name)}</b><span>${mine ? "우리 팀이에요!" : esc(r.name) + " 통과"}</span>`, mine ? "win" : "", mine ? 2600 : 1500);

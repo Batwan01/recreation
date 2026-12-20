@@ -333,15 +333,14 @@ def prefix_len(a, b):
 
 
 def rank_hidden(game):
-    """장문은 진행 중에 등수를 숨기고 마감하면 공개한다."""
-    return game["type"] == "g4" and game["status"] == "running"
+    """영타·장문은 진행 중에 레이스와 등수를 숨기고, 마감하면 두구두구로 공개한다."""
+    return game["type"] in ("g3", "g4") and game["status"] == "running"
 
 
 def race(game):
     """영타·장문 실시간 진행률: 팀에서 가장 앞선 사람 기준. 정답 팀은 100%."""
     total = max(1, len(game["answer"]))
     done = {r["team"]: r for r in first_ranking(game)}
-    hide = rank_hidden(game)
     best = {}
     for p in game.get("live", {}).values():
         if p["team"] not in best or p["n"] > best[p["team"]]["n"]:
@@ -350,7 +349,7 @@ def race(game):
     for team in set(best) | set(done):
         if team in done:
             out.append({"team": team, "name": done[team]["name"], "pct": 100, "done": True,
-                        "rank": None if hide else done[team]["rank"]})
+                        "rank": done[team]["rank"]})
         else:
             b = best[team]
             out.append({"team": team, "name": b["name"], "pct": min(99, round(b["n"] * 100 / total)),
@@ -468,8 +467,11 @@ def public_game(g, role):
     pg["ranking"] = [] if pg["rank_hidden"] else game_ranking(g)
     t = g["type"]
     if t in ("g3", "g4"):
-        pg["race"] = race(g)
         pg["total"] = len(g["answer"])
+        if pg["rank_hidden"]:  # 통과한 팀만 (순서 없이). 화면엔 몇 팀인지만 보인다
+            pg["passed"] = sorted({s["team"] for s in g["subs"] if s["ok"]})
+        else:
+            pg["race"] = race(g)
     if t in LIST_TYPES:
         pg.update(ends_at=g["ends_at"], seconds=g["seconds"], players=len(g["entries"]), pool=len(g["answers"]))
         if host:
@@ -716,8 +718,9 @@ def api(path, body):
         return {}, True
     if path == "/api/used/reset":
         kind = body.get("kind")
-        if kind in ("words", "phrases", "passages", "members", "photos"):
-            st["used_" + kind] = []
+        kinds = ("words", "phrases", "passages", "members", "photos")
+        for k in (kinds if kind == "all" else [kind] if kind in kinds else []):
+            st["used_" + k] = []
         return {}, True
 
     # 폰 제출 게임 공통

@@ -708,14 +708,14 @@ function buildTyping(type, g, body) {
       <div>
         ${hide
           ? `<h2>레이스 비공개 <span class="muted" style="font-weight:600;letter-spacing:0">${running ? "제출 마감하면 두구두구로 1~10등 공개" : "결과 공개를 누르면 두구두구"}</span></h2>
-             <div class="race-hidden"><b class="num">${running ? (g.passed || []).length : g.ranking.length}</b><span>/ ${S.teams.length}팀 통과</span></div>`
+             <div class="race-hidden"><b>🔒</b><span>비공개</span></div>`
           : `<h2>레이스 결과 <span class="muted" style="font-weight:600;letter-spacing:0">팀별 첫 정답 · 순위는 서버 도착 순</span></h2>
              <div class="race-slot"></div>`}
         <div class="row" style="margin-top:16px">${controls}</div>
       </div>
       <div>
-        <h2>제출 기록 (${g.subs.length})</h2>
-        <div class="feed">${feed || `<div class="muted">제출을 기다리는 중…</div>`}</div>
+        <h2>제출 기록${hide ? "" : ` (${g.subs.length})`}</h2>
+        <div class="feed">${hide ? `<div class="muted">결과 공개 전까지 비공개</div>` : feed || `<div class="muted">제출을 기다리는 중…</div>`}</div>
       </div>
     </div>`;
   let race = keep;
@@ -795,16 +795,7 @@ function updateRace(type, g) {
 const seenFinish = {};
 const seenPassed = {};
 function raceEvents(g) {
-  // 영타·장문 진행 중: 어느 팀인지 없이 '한 팀 통과'만 알린다
-  if (g.rank_hidden) {
-    const n = (g.passed || []).length;
-    const was = seenPassed[g.id];
-    seenPassed[g.id] = n;
-    if (was !== undefined && n > was) {
-      FX.banner(`<b>한 팀 통과!</b><span>지금까지 ${n}팀</span>`, "small", 1300);
-      FX.play("place");
-    }
-  }
+  if (g.rank_hidden) seenPassed[g.id] = true; // 진행 중엔 아무것도 알리지 않는다
   const prev = seenFinish[g.id];
   seenFinish[g.id] = g.ranking.length;
   if (prev === undefined) return;

@@ -91,7 +91,7 @@ function myPassed() {
 function render() {
   const g = S.game;
   const rank = myRank();
-  const passed = myPassed() || !!(g && g.rank_hidden && result && result.gameId === g.id && result.correct);
+  const passed = myPassed() || !!(g && result && result.gameId === g.id && result.correct);
   const phase = !S.setup ? "nosetup" : !me ? "join" : !g ? "wait" : counting() ? "count" : holding(g) ? "drum" : g.status;
   const extra = !g ? null
     : g.type === "ox" ? [g.qi, g.phase, g.alive.includes(myKey()), g.correct]
@@ -170,7 +170,7 @@ function render() {
       ${g.race ? `<h2>실시간 레이스</h2>` : ""}<div id="live"></div>`;
     return;
   }
-  if (g.rank_hidden && passed) {
+  if (passed) { // 정답이면 입력창을 닫는다
     body.innerHTML = `<div class="result ok big-ok">정답! 🎉
       <small>우리 팀 통과. 등수는 마감하면 두구두구로 공개돼요.</small></div>
       <div id="live"></div>`;
@@ -324,8 +324,7 @@ function updateLive() {
   const g = S && S.game;
   if (!box || !g || !me) return;
   if (g.rank_hidden) {
-    const n = (g.passed || []).length;
-    box.innerHTML = `<p class="muted" style="text-align:center;margin:12px 0 0">레이스 비공개 · 지금까지 <b>${n}팀</b> 통과</p>`;
+    box.innerHTML = `<p class="muted" style="text-align:center;margin:12px 0 0">레이스 비공개 · 마감하면 두구두구로 공개</p>`;
     return;
   }
   if (!g.race) return;
@@ -394,7 +393,7 @@ async function send() {
     const j = await post("/api/submit", { game_id: gameId, team: me.team, name: me.name, text });
     if (!j.ok) { showResult({ error: j.error }); return; }
     result = { gameId, ...j, text };
-    if (j.correct && (j.rank || j.hidden)) {
+    if (j.correct) {
       if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
       lastKey = ""; render(); tag = ""; await refresh(); return; // 정답이면 입력창을 바로 닫는다
     }
@@ -411,7 +410,6 @@ function showResult(r) {
   const box = $("#res");
   if (!box) return;
   if (r.error) { box.innerHTML = `<div class="result no">${esc(r.error)}</div>`; return; }
-  if (r.correct) { box.innerHTML = `<div class="result ok">정답! <small>우리 팀은 이미 순위에 있어요.</small></div>`; return; }
   let diff = "";
   if (r.err !== null && r.err !== undefined) {
     const t = r.text.trimEnd();

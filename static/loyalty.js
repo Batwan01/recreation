@@ -53,9 +53,13 @@ function renderLoyalty() {
   if (t === "ox") return renderOx(g, body);
 }
 
+// 비공개 안내 (진행 중엔 순위·진행 상황을 프로젝터에 띄우지 않는다)
+const lockBox = (msg = "비공개") => `<div class="race-hidden"><b>🔒</b><span>${msg}</span></div>`;
 function loyControls(g, endLabel = "제출 마감") {
   if (g.status === "running") return `<button class="primary big" data-c="end">${endLabel}</button>`;
-  if (g.status === "ended") return `<button class="primary big" data-c="apply">점수 반영</button><button data-c="close">반영 안 하고 닫기</button>`;
+  if (g.status === "ended" && g.rank_hidden) return `<button class="primary big" data-c="open">🥁 결과 공개</button>`; // 명단 게임: 오타 인정 후
+  if (g.status === "ended" && boardHidden(g)) return `<button class="primary big" data-c="replay">🥁 결과 공개</button>`;
+  if (g.status === "ended") return `<button class="primary big" data-c="apply">점수 반영</button>${g.ranking.length ? `<button data-c="replay">등수 다시 공개</button>` : ""}<button data-c="close">반영 안 하고 닫기</button>`;
   const again = g.type === "echo" || g.type === "ox" || g.type.startsWith("list") ? "" : `<button class="primary big" data-c="next">다음 문제</button>`;
   return `<span class="accent" style="font-weight:800">점수 반영 완료</span>${again}<button data-c="close">닫기</button>`;
 }
@@ -63,6 +67,8 @@ function bindControls(g, body) {
   $$("[data-c]", body).forEach((b) => (b.onclick = () => {
     const c = b.dataset.c;
     if (c === "end") post("/api/game/end");
+    if (c === "open") post("/api/game/reveal");
+    if (c === "replay") revealTop(g);
     if (c === "apply") {
       const summary = g.ranking.filter((r) => r.points).map((r) => `${r.rank}등 ${S.teams[r.team].name} +${r.points}`).join("\n");
       if (confirm(summary ? `아래대로 점수를 반영할까요?\n\n${summary}` : "순위에 든 팀이 없습니다. 이대로 마칠까요?")) post("/api/game/apply");
@@ -81,7 +87,8 @@ const rankTable = (rows, scoreLabel) => rows.length ? `<table class="rank big"><
 
 // ---- 이름 많이 쓰기
 function renderListGame(g, body) {
-  if (!changed("loyalty", [g.id, g.status, g.ranking, g.unmatched, g.accepted, g.players, g.matched])) return;
+  const hide = boardHidden(g);
+  if (!changed("loyalty", [g.id, g.status, g.ranking, g.unmatched, g.accepted, g.players, g.matched, hide])) return;
   const max = Math.max(1, ...g.ranking.map((r) => r.score));
   const bars = g.ranking.map((r) => `<div class="lbar" style="--tc:${teamColor(r.team)}">
       <span class="num">${r.rank}</span><b>${esc(S.teams[r.team].name)}</b>
@@ -92,13 +99,13 @@ function renderListGame(g, body) {
   body.innerHTML = `<div class="split">
     <div>
       <h2>팀별 맞힌 이름 <span class="muted">정답 명단 ${g.pool}명 · 참가 ${g.players}명</span></h2>
-      <div class="lbars">${bars || `<div class="muted">폰에서 이름을 쓰는 중…</div>`}</div>
+      ${hide ? lockBox(g.status === "running" ? "비공개 · 마감하고 결과 공개" : "오타·별명을 인정한 뒤 결과 공개") : `<div class="lbars">${bars || `<div class="muted">맞힌 이름이 없어요</div>`}</div>`}
       <div class="row" style="margin-top:16px">${loyControls(g, "지금 마감")}</div>
     </div>
     <div>
       <h2>명단에 없는 답 <span class="muted">누르면 정답으로 인정 (오타·별명)</span></h2>
-      <div class="um-list">${unmatched || `<span class="muted">없음</span>`}</div>
-      ${g.accepted.length ? `<h2 style="margin-top:16px">인정한 답</h2><div class="um-list">${g.accepted.map((a) => `<button class="um on" data-unacc="${esc(a)}">${esc(a)} ✕</button>`).join("")}</div>` : ""}
+      ${g.status === "running" ? `<div class="muted">마감하면 보여요</div>` : `<div class="um-list">${unmatched || `<span class="muted">없음</span>`}</div>
+      ${g.accepted.length ? `<h2 style="margin-top:16px">인정한 답</h2><div class="um-list">${g.accepted.map((a) => `<button class="um on" data-unacc="${esc(a)}">${esc(a)} ✕</button>`).join("")}</div>` : ""}`}
     </div></div>`;
   bindControls(g, body);
   $$("[data-acc]", body).forEach((b) => (b.onclick = () => post("/api/game/accept", { norm: b.dataset.acc, text: b.dataset.txt })));
@@ -107,7 +114,8 @@ function renderListGame(g, body) {
 
 // ---- 초성 퀴즈 · 사진 속 누구게 (팀별 첫 정답)
 function renderFirstGame(g, body) {
-  if (!changed("loyalty", [g.id, g.status, g.ranking, g.subs.length, loyShowAnswer])) { loyFinishEvents(g); return; }
+  const hide = boardHidden(g);
+  if (!changed("loyalty", [g.id, g.status, g.ranking, g.subs.length, loyShowAnswer, hide])) { loyFinishEvents(g); return; }
   const running = g.status === "running";
   const ans = loyShowAnswer || !running ? `<span class="answer">정답: ${esc(g.answer)}</span>` : "";
   const prompt = g.type === "chosung"
@@ -119,9 +127,9 @@ function renderFirstGame(g, body) {
       <span class="txt">${running && !loyShowAnswer ? "" : esc(s.text)}</span>
       <span class="num muted">${fmtSec(s.t - g.started_at)}</span></div>`).join("");
   body.innerHTML = `${prompt}<div class="split">
-    <div><h2>순위</h2>${rankTable(g.ranking, (r) => fmtSec(r.elapsed))}
+    <div><h2>순위</h2>${hide ? lockBox(running ? "비공개 · 제출 마감하면 두구두구로 공개" : "비공개") : rankTable(g.ranking, (r) => fmtSec(r.elapsed))}
       <div class="row" style="margin-top:16px">${loyControls(g)}${running ? `<button data-c="ans">${loyShowAnswer ? "정답 숨기기" : "정답 보기"}</button>` : ""}</div></div>
-    <div><h2>제출 기록 (${g.subs.length})</h2><div class="feed">${feed || `<div class="muted">제출을 기다리는 중…</div>`}</div></div>
+    <div><h2>제출 기록${hide ? "" : ` (${g.subs.length})`}</h2><div class="feed">${hide ? `<div class="muted">결과 공개 전까지 비공개</div>` : feed || `<div class="muted">제출을 기다리는 중…</div>`}</div></div>
   </div>`;
   bindControls(g, body);
   loyFinishEvents(g);
@@ -130,7 +138,7 @@ const loySeen = {};
 function loyFinishEvents(g) {
   const prev = loySeen[g.id];
   loySeen[g.id] = g.ranking.length;
-  if (prev === undefined) return;
+  if (prev === undefined || g.rank_hidden || wasHidden[g.id]) return; // 비공개 게임은 두구두구로 공개
   for (const r of g.ranking.slice(prev)) {
     const big = r.rank === 1;
     FX.banner(`<small>${medal(r.rank)} ${r.rank}등</small><b>${esc(S.teams[r.team].name)}</b><span>${esc(r.name)} · ${fmtSec(r.elapsed)}</span>`, big ? "win" : "", big ? 2600 : 1600);
@@ -141,10 +149,12 @@ function loyFinishEvents(g) {
 
 // ---- 이구동성
 function renderEcho(g, body) {
-  if (!changed("loyalty", [g.id, g.status, g.players, g.groups, g.ranking])) return;
+  const hide = boardHidden(g);
+  if (!changed("loyalty", [g.id, g.status, g.players, g.groups, g.ranking, hide])) return;
   const running = g.status === "running";
   let result = "";
-  if (!running && g.groups) {
+  if (!running && hide) result = lockBox("두구두구…");
+  else if (!running && g.groups) {
     const order = g.ranking.map((r) => r.team);
     result = `<div class="echo-grid">${order.map((team) => {
       const r = g.ranking.find((x) => x.team === team);
@@ -160,13 +170,14 @@ function renderEcho(g, body) {
   bindControls(g, body);
   const again = $("[data-c=again]", body);
   if (again) again.onclick = () => { post("/api/game/close").then(() => render()); };
-  if (!running && changed("echo-fx", g.id)) { FX.crash(); FX.confetti(120); }
+  if (!running && !hide && !wasHidden[g.id] && changed("echo-fx", g.id)) { FX.crash(); FX.confetti(120); }
 }
 
 // ---- OX 서바이벌
 let oxAuto = null;
 function renderOx(g, body) {
-  const key = [g.id, g.status, g.qi, g.phase, g.alive.length, g.answered, g.counts, g.ranking];
+  const hide = boardHidden(g);
+  const key = [g.id, g.status, g.qi, g.phase, g.alive.length, g.answered, g.counts, g.ranking, hide];
   if (!changed("loyalty", key)) return;
   const reveal = g.phase === "reveal" || g.status !== "running";
   const teams = S.teams.map((t, i) => ({ i, t, n: g.alive_by_team[i] || 0 })).filter((x) => x.n || reveal).sort((a, b) => b.n - a.n);
@@ -179,7 +190,8 @@ function renderOx(g, body) {
       <div class="ox x ${reveal ? (g.correct === "X" ? "right" : "wrong") : ""}"><span>X</span><b class="num">${g.counts.X}</b></div>
     </div>
     ${reveal && g.phase === "reveal" ? `<div class="ox-out">${g.all_wrong ? "모두 틀려서 이번 문제는 전원 생존!" : g.last_out.length ? `탈락: ${g.last_out.map(esc).join(", ")}` : "탈락자 없음!"}</div>` : ""}
-    <div class="ox-teams">${teams.map((x) => `<span style="--tc:${teamColor(x.i)}"><b>${esc(x.t.name)}</b> <span class="num">${x.n}</span></span>`).join("")}</div>
+    ${hide ? `<div class="muted" style="text-align:center;margin-top:12px">팀별 생존 인원은 끝나면 두구두구로 공개</div>`
+      : `<div class="ox-teams">${teams.map((x) => `<span style="--tc:${teamColor(x.i)}"><b>${esc(x.t.name)}</b> <span class="num">${x.n}</span></span>`).join("")}</div>`}
     <div class="row" style="margin-top:16px">
       ${g.status === "running" ? (g.phase === "question"
         ? `<button class="primary big" data-c="reveal">정답 공개</button>`

@@ -40,6 +40,7 @@ if not PUBLIC_URL and os.environ.get("RAILWAY_PUBLIC_DOMAIN"):
 HOST_PASSWORD = os.environ.get("HOST_PASSWORD", "")
 _SECRET = (os.environ.get("SECRET") or "recreation:" + HOST_PASSWORD).encode()
 HOST_TOKEN = hmac.new(_SECRET, b"host", hashlib.sha256).hexdigest()
+BUILD = str(int(time.time()))  # 배포(재시작)마다 바뀐다. 열려 있는 화면이 새 코드로 다시 불러오게
 DEFAULT_TITLE = "2026 한지회 송년회"
 OLD_TITLES = {"2026 송년회"}
 
@@ -332,9 +333,22 @@ def prefix_len(a, b):
     return n
 
 
+# 진행 중엔 순위·진행 상황을 숨기고, 공개할 때 두구두구 (프로젝터로 진행자 화면을 띄우므로)
+HIDE_TYPES = {"g3", "g4", "chosung", "photo", "echo", "ox"} | LIST_TYPES
+
+
 def rank_hidden(game):
-    """영타·장문은 진행 중에 레이스와 등수를 숨기고, 마감하면 두구두구로 공개한다."""
-    return game["type"] in ("g3", "g4") and game["status"] == "running"
+    if game["type"] not in HIDE_TYPES:
+        return False
+    return game["status"] == "running" or (game["status"] == "ended" and not game.get("revealed", True))
+
+
+def end_game(g):
+    """마감. 명단 게임은 오타·별명을 인정한 뒤 '결과 공개'로 따로 연다."""
+    if g["type"] == "ox" and g["phase"] == "question":
+        ox_reveal(g)
+    g["status"] = "ended"
+    g["revealed"] = g["type"] not in LIST_TYPES
 
 
 def race(game):
@@ -466,11 +480,11 @@ def public_game(g, role):
     pg["rank_hidden"] = rank_hidden(g)
     pg["ranking"] = [] if pg["rank_hidden"] else game_ranking(g)
     t = g["type"]
+    if t in FIRST_TYPES and pg["rank_hidden"]:  # 통과한 팀만 (순서 없이). 폰이 우리 팀 통과를 알 때만 쓴다
+        pg["passed"] = sorted({s["team"] for s in g["subs"] if s["ok"]})
     if t in ("g3", "g4"):
         pg["total"] = len(g["answer"])
-        if pg["rank_hidden"]:  # 통과한 팀만 (순서 없이). 화면엔 몇 팀인지만 보인다
-            pg["passed"] = sorted({s["team"] for s in g["subs"] if s["ok"]})
-        else:
+        if not pg["rank_hidden"]:
             pg["race"] = race(g)
     if t in LIST_TYPES:
         pg.update(ends_at=g["ends_at"], seconds=g["seconds"], players=len(g["entries"]), pool=len(g["answers"]))
@@ -542,6 +556,7 @@ def public_state(role):
         for k in ("log", "used_words", "used_phrases", "used_passages", "used_members", "used_photos", "g1"):
             s.pop(k, None)
     s["server_now"] = now_ms()
+    s["build"] = BUILD
     return s
 
 
@@ -730,18 +745,20 @@ def api(path, body):
     if path == "/api/game/end":
         g = st["game"]
         if g and g["status"] == "running":
-            if g["type"] == "ox":
-                ox_reveal(g)
-            g["status"] = "ended"
+            end_game(g)
+        return {}, True
+    if path == "/api/game/reveal":  # 명단 게임: 오타 인정을 마치고 결과 공개
+        g = st["game"]
+        if g and g["status"] == "ended":
+            g["revealed"] = True
         return {}, True
     if path == "/api/game/apply":
         g = st["game"]
         if not g or g["status"] == "applied":
             raise ApiError("반영할 결과가 없습니다.")
         if g["status"] == "running":
-            if g["type"] == "ox":
-                ox_reveal(g)
-            g["status"] = "ended"
+            end_game(g)
+        g["revealed"] = True
         label = LABELS.get(g["type"], "게임")
         for r in game_ranking(g):
             if r["points"]:
@@ -775,7 +792,7 @@ def api(path, body):
         if g["phase"] == "question":
             ox_reveal(g)
         if g["qi"] + 1 >= len(g["qs"]) or len(g["alive"]) <= 1:
-            g["status"] = "ended"
+            end_game(g)
             return {"ended": True}, True
         g["qi"] += 1
         g.update(phase="question", answers={}, last_out=[], all_wrong=False,

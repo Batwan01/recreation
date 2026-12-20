@@ -44,7 +44,7 @@ async function refresh() {
     if (r.status === 401) { location.href = "/login"; return; }
     const j = await r.json();
     clockOffset = +r.headers.get("X-Server-Now") - Date.now();
-    if (!j.same) { S = j; stateTag = r.headers.get("X-State-Tag") || ""; }
+    if (!j.same) { S = j; stateTag = r.headers.get("X-State-Tag") || ""; checkBuild(j.build); }
     render();
   } catch (e) { /* 서버 재시작 중 */ }
 }
@@ -103,6 +103,7 @@ function render() {
   $("#brand").textContent = S.title || "점수판";
   document.title = S.title || "점수판";
   checkLead();
+  revealWatch(S.game);
   if (tab === "board") renderBoard();
   if (tab === "g1") renderG1();
   if (tab === "g3" || tab === "g4") renderTyping(tab);
@@ -356,6 +357,14 @@ function setMode(m, entering) {
 }
 $("#mode-toggle").addEventListener("click", () => (boardMode === "open" ? setMode("hidden") : revealAll()));
 
+// 새로 배포되면 옛 코드로 계속 돌지 않게 다시 불러온다
+let build0 = null;
+function checkBuild(b) {
+  if (!b) return;
+  if (build0 === null) build0 = b;
+  else if (b !== build0) location.reload();
+}
+
 // ------------------------------------------------------------ 등수 공개 (두구두구)
 let rv = null; // 진행 중인 공개 {stop, timer, done}
 function anyScored() {
@@ -445,6 +454,9 @@ function revealRank(spec) {
 function revealTop(g) {
   const top = g.ranking.slice(0, 10);
   if (!top.length) return;
+  const first = ["g3", "g4", "chosung", "photo"].includes(g.type);
+  const val = (r) => first ? fmtSec(r.elapsed)
+    : g.type === "echo" ? `${r.score}명 일치` : g.type === "ox" ? `${r.score}명 생존` : `${r.score}명`;
   const names = top.map((r) => ({ name: S.teams[r.team].name, color: teamColor(r.team) }));
   const dur = openReveal(`${g.label} 순위는…?`);
   rollNames(dur, () => {
@@ -455,8 +467,8 @@ function revealTop(g) {
     $("#rv-q").textContent = `${g.label} 순위`;
     $("#rv-name").innerHTML = "";
     $("#rv-sub").innerHTML = `<ol class="rv-rank">${top.map((r, i) => `<li class="${r.rank === 1 ? "first" : ""}" style="--tc:${teamColor(r.team)};animation-delay:${i * 0.35}s">
-      <span class="m">${medal(r.rank)}</span><b>${esc(S.teams[r.team].name)}</b><span class="who">${esc(r.name)}</span>
-      <span class="num">${fmtSec(r.elapsed)}</span><span class="pt">${r.points ? "+" + r.points : ""}</span></li>`).join("")}</ol>`;
+      <span class="m">${medal(r.rank)}</span><b>${esc(S.teams[r.team].name)}</b><span class="who">${first ? esc(r.name) : ""}</span>
+      <span class="num">${val(r)}</span><span class="pt">${r.points ? "+" + r.points : ""}</span></li>`).join("")}</ol>`;
     FX.crash();
     FX.confetti(260);
     top.slice(1).forEach((_, i) => setTimeout(() => rv && FX.play("place"), (i + 1) * 350));
@@ -679,8 +691,19 @@ function renderTyping(type) {
   raceEvents(g);
 }
 const revealed = new Set(); // 두구두구로 등수를 공개한 게임
+const wasHidden = {};        // 진행 중 비공개였던 게임 (공개되는 순간 두구두구)
+const revealStarted = new Set();
 // 마감했어도 두구두구 전에는 보드를 감춘다
 const boardHidden = (g) => g.rank_hidden || (g.status === "ended" && g.ranking.length > 0 && !revealed.has(g.id));
+// 서버가 순위를 열면(마감·결과 공개) 어느 탭에 있든 두구두구 후 1~10등
+function revealWatch(g) {
+  if (!g) return;
+  if (g.rank_hidden) { wasHidden[g.id] = true; return; }
+  if (!wasHidden[g.id] || revealStarted.has(g.id) || g.status === "applied") return;
+  revealStarted.add(g.id);
+  if (g.ranking.length) revealTop(g);
+  else revealed.add(g.id);
+}
 function buildTyping(type, g, body) {
   const running = g.status === "running";
   const waitReveal = g.status === "ended" && boardHidden(g);
@@ -793,16 +816,11 @@ function updateRace(type, g) {
 }
 // 새 정답 팀이 생길 때마다 큰 배너
 const seenFinish = {};
-const seenPassed = {};
 function raceEvents(g) {
-  if (g.rank_hidden) seenPassed[g.id] = true; // 진행 중엔 아무것도 알리지 않는다
+  if (g.rank_hidden || wasHidden[g.id]) { seenFinish[g.id] = g.ranking.length; return; } // 비공개 게임은 revealWatch가 공개
   const prev = seenFinish[g.id];
   seenFinish[g.id] = g.ranking.length;
   if (prev === undefined) return;
-  if ((g.type === "g3" || g.type === "g4") && prev === 0 && g.ranking.length) {
-    if (seenPassed[g.id] !== undefined) revealTop(g); // 마감: 두구두구 후 1~10등 공개
-    return;
-  }
   for (const r of g.ranking.slice(prev)) {
     const big = r.rank === 1;
     FX.banner(`<small>${medal(r.rank)} ${r.rank}등 통과</small><b>${esc(S.teams[r.team].name)}</b><span>${esc(r.name)} · ${fmtSec(r.elapsed)}${big ? "" : ` (+${fmtSec(r.gap)})`}</span>`, big ? "win" : "", big ? 3000 : 2000);

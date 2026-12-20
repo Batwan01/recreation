@@ -20,8 +20,8 @@ const isList = (g) => g && (g.type === "list_members" || g.type === "list_attend
 const myKey = () => me && `${me.team}:${me.name}`;
 const answers = JSON.parse(sessionStorage.getItem("answers") || "{}"); // 이구동성·OX에서 낸 답 (게임id:문제 → 답)
 const saveAnswer = (k, v) => { answers[k] = v; sessionStorage.setItem("answers", JSON.stringify(answers)); };
-// 영타·장문: 마감하면 앞 화면에서 두구두구 하는 동안 폰은 결과를 잠깐 숨긴다
-const RACE = { g3: 1, g4: 1 };
+// 비공개 게임: 순위가 열리면 앞 화면에서 두구두구 하는 동안 폰도 두구두구 후 공개
+const RACE = { g3: 1, g4: 1, chosung: 1, photo: 1, echo: 1, ox: 1, list_members: 1, list_attendees: 1 };
 const HOLD_MS = 4200;
 const sawHidden = {}, holdUntil = {};
 function trackHold(g) {
@@ -64,6 +64,10 @@ async function refresh() {
     if (j.same) return tickAll();
     S = j;
     tag = r.headers.get("X-State-Tag") || "";
+    if (j.build) { // 새로 배포되면 다시 불러온다 (쓰던 답은 입력 중이 아닐 때만)
+      if (!refresh.build) refresh.build = j.build;
+      else if (j.build !== refresh.build && !(document.activeElement && document.activeElement.id === "ans" && document.activeElement.value)) location.reload();
+    }
     trackHold(S.game);
     if (me && (!S.setup || me.team >= S.teams.length)) { me = null; localStorage.removeItem("me"); }
     render();
@@ -346,7 +350,7 @@ function finishEvents() {
   const prev = seenFinish[g.id];
   seenFinish[g.id] = g.ranking.length;
   if (prev === undefined) return;
-  // 영타·장문: 마감 때 등수가 한꺼번에 공개되면 우리 팀 배너만
+  // 비공개 게임: 마감 때 등수가 한꺼번에 공개되면 우리 팀 배너만
   const fresh = RACE[g.type] && prev === 0 ? g.ranking.filter((r) => r.team === me.team) : g.ranking.slice(prev);
   for (const r of fresh) {
     const mine = r.team === me.team;
